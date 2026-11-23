@@ -1,0 +1,239 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- Breadcrumb & Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <nav class="flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <a href="{{ route('dashboard') }}" class="hover:text-indigo-600 transition">Beranda</a>
+                <span>/</span>
+                <a href="{{ route('items.index') }}" class="hover:text-indigo-600 transition">Inventaris Barang</a>
+                <span>/</span>
+                <span class="text-indigo-600 font-bold">Tambah Baru</span>
+            </nav>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Tambah Barang Baru</h1>
+            <p class="text-sm text-slate-500 mt-1">
+                Catat barang baru ke dalam database inventaris dengan klasifikasi dan harga yang akurat.
+            </p>
+        </div>
+        <a href="{{ route('items.index') }}" 
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 shadow-2xs transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            <span>Daftar Barang</span>
+        </a>
+    </div>
+
+    <!-- Form Card with Luxury Shadow -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-10 relative overflow-hidden">
+        
+        <form action="{{ route('items.store') }}" method="POST" id="create-item-form" novalidate class="space-y-6">
+            @csrf
+
+            <!-- Form Error Summary Banner if needed -->
+            @if ($errors->any())
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
+                    <div class="flex items-center gap-2 font-bold mb-1">
+                        <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <span>Terdapat kesalahan pada input:</span>
+                    </div>
+                    <ul class="list-disc list-inside text-xs space-y-0.5 text-rose-700">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <!-- 1. Nama Barang -->
+            <div>
+                <label for="name" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                    Nama Barang <span class="text-rose-500">*</span>
+                </label>
+                <div class="relative">
+                    <input type="text" 
+                           name="name" 
+                           id="name" 
+                           value="{{ old('name') }}" 
+                           required 
+                           placeholder="Contoh: Kertas HVS A4 80 GSM / Monitor LED 24 Inch" 
+                           class="w-full px-4 py-3 rounded-2xl border {{ $errors->has('name') ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200 bg-slate-50/70' }} text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-500/15 transition-all">
+                </div>
+                @error('name')
+                    <p class="mt-2 text-xs font-bold text-rose-600 flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        {{ $message }}
+                    </p>
+                @enderror
+                <p class="mt-1.5 text-xs text-slate-400">Gunakan nama yang jelas, spesifik, dan mudah dicari.</p>
+            </div>
+
+            <!-- 2. Kategori Barang -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label for="category_id" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+                        Kategori Barang <span class="text-rose-500">*</span>
+                    </label>
+                    <a href="{{ route('categories.index') }}" target="_blank" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 hover:underline">
+                        + Tambah Kategori Baru
+                    </a>
+                </div>
+                <select name="category_id" 
+                        id="category_id" 
+                        required 
+                        class="w-full px-4 py-3 rounded-2xl border {{ $errors->has('category_id') ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200 bg-slate-50/70' }} text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-500/15 transition-all">
+                    <option value="">-- Pilih Kategori Barang --</option>
+                    @foreach ($categories as $cat)
+                        <option value="{{ $cat->id }}" {{ (string) old('category_id') === (string) $cat->id ? 'selected' : '' }}>
+                            {{ $cat->name }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('category_id')
+                    <p class="mt-2 text-xs font-bold text-rose-600 flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        {{ $message }}
+                    </p>
+                @enderror
+            </div>
+
+            <!-- Grid 2 Kolom: Stok Awal & Harga Satuan -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                
+                <!-- 3. Stok Awal -->
+                <div>
+                    <label for="stock" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                        Jumlah Stok Awal <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="number" 
+                               name="stock" 
+                               id="stock" 
+                               value="{{ old('stock', 0) }}" 
+                               min="0" 
+                               step="1" 
+                               required 
+                               placeholder="0" 
+                               class="w-full px-4 py-3 pr-16 rounded-2xl border {{ $errors->has('stock') ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200 bg-slate-50/70' }} text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-500/15 transition-all">
+                        <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-xs font-bold text-slate-400">
+                            Unit
+                        </div>
+                    </div>
+                    @error('stock')
+                        <p class="mt-2 text-xs font-bold text-rose-600 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            {{ $message }}
+                        </p>
+                    @enderror
+                    <p class="mt-1.5 text-xs text-slate-400">Minimal 0 (tidak boleh negatif).</p>
+                </div>
+
+                <!-- 4. Harga Satuan -->
+                <div>
+                    <label for="price" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                        Harga Satuan <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-xs font-black text-slate-400">
+                            Rp
+                        </div>
+                        <input type="number" 
+                               name="price" 
+                               id="price" 
+                               value="{{ old('price', '') }}" 
+                               min="0" 
+                               step="any" 
+                               required 
+                               placeholder="50000" 
+                               class="w-full pl-11 pr-4 py-3 rounded-2xl border {{ $errors->has('price') ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200 bg-slate-50/70' }} text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-500/15 transition-all">
+                    </div>
+                    @error('price')
+                        <p class="mt-2 text-xs font-bold text-rose-600 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            {{ $message }}
+                        </p>
+                    @enderror
+                    <p class="mt-1.5 text-xs text-slate-400">Harga dalam satuan Rupiah (IDR).</p>
+                </div>
+
+            </div>
+
+            <!-- Real-time Live Estimation Card -->
+            <div class="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-r from-indigo-50 via-blue-50 to-indigo-50/50 border border-indigo-100 flex items-center justify-between shadow-2xs">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold uppercase text-indigo-950 block">Estimasi Valuasi Stok Awal</span>
+                        <span class="text-[11px] text-indigo-700">Otomatis dihitung (Stok &times; Harga)</span>
+                    </div>
+                </div>
+                <div id="preview-total-value" class="text-lg sm:text-xl font-black text-indigo-700">
+                    Rp 0
+                </div>
+            </div>
+
+            <!-- 5. Keterangan / Deskripsi -->
+            <div>
+                <label for="description" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                    Deskripsi / Catatan Barang <span class="text-slate-400 font-normal lowercase">(opsional)</span>
+                </label>
+                <textarea name="description" 
+                          id="description" 
+                          rows="3" 
+                          placeholder="Tambahkan catatan seperti warna, ukuran, garansi, atau lokasi rak gudang..." 
+                          class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-500/15 transition-all">{{ old('description') }}</textarea>
+                @error('description')
+                    <p class="mt-2 text-xs font-bold text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Submit & Cancel Buttons -->
+            <div class="flex items-center justify-end gap-3 pt-6 border-t border-slate-100">
+                <a href="{{ route('items.index') }}" 
+                   class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                    Batal
+                </a>
+                <button type="submit" 
+                        class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-600 hover:brightness-110 shadow-lg shadow-indigo-600/25 active:scale-95 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>Simpan Barang Baru</span>
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+@push('scripts')
+<script>
+    const stockInput = document.getElementById('stock');
+    const priceInput = document.getElementById('price');
+    const previewTotal = document.getElementById('preview-total-value');
+
+    function calculateTotal() {
+        const stock = parseFloat(stockInput.value) || 0;
+        const price = parseFloat(priceInput.value) || 0;
+        const total = Math.max(0, stock) * Math.max(0, price);
+        previewTotal.textContent = 'Rp ' + new Intl.NumberFormat('id-ID').format(total);
+    }
+
+    if (stockInput && priceInput) {
+        stockInput.addEventListener('input', calculateTotal);
+        priceInput.addEventListener('input', calculateTotal);
+        calculateTotal();
+    }
+</script>
+@endpush
+@endsection
