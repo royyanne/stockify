@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <!-- Search, Filter & Sorting Bar Card (Livewire Reactive) -->
-    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
+    <div class="saas-card p-5 sm:p-6 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
 
             <!-- Search Box (5 cols) -->
@@ -226,16 +226,16 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ auth()->user()->isAdmin() ? 7 : 5 }}" class="py-16 px-4 text-center">
-                                <div class="max-w-xs mx-auto space-y-3">
-                                    <h3 class="text-base font-extrabold text-slate-900">Tidak ada barang ditemukan</h3>
-                                    <p class="text-xs text-slate-500">Kriteria pencarian atau filter tidak cocok dengan data apapun.</p>
+                            <td colspan="{{ auth()->user()->isAdmin() ? 7 : 5 }}" class="p-0">
+                                <x-empty-state :accent="auth()->user()->isAdmin() ? 'indigo' : 'teal'" title="Tidak ada barang ditemukan" description="Kriteria pencarian atau filter tidak cocok dengan data apapun.">
                                     @if ($search !== '' || $categoryId !== '' || $status !== '')
-                                        <button type="button" wire:click="resetFilters" class="text-xs font-bold text-indigo-600 hover:underline">
-                                            Reset Semua Filter
-                                        </button>
+                                        <x-slot:action>
+                                            <button type="button" wire:click="resetFilters" class="px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 active:scale-[0.98] transition">
+                                                Reset Semua Filter
+                                            </button>
+                                        </x-slot:action>
                                     @endif
-                                </div>
+                                </x-empty-state>
                             </td>
                         </tr>
                     @endforelse

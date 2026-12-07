@@ -3,7 +3,7 @@
     $isAdmin = $authUser && $authUser->isAdmin();
 @endphp
 <!DOCTYPE html>
-<html lang="id" class="h-full selection:bg-blue-600 selection:text-white">
+<html lang="id" class="h-full {{ $isAdmin ? 'selection:bg-indigo-600' : 'selection:bg-teal-600' }} selection:text-white">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,40 +30,40 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex {{ $isAdmin ? 'bg-[#F4F6FA]' : 'bg-slate-50' }} text-slate-800 antialiased">
+<body class="min-h-screen flex {{ $isAdmin ? 'theme-admin bg-admin-mesh' : 'theme-staff bg-staff-dots' }} text-slate-800 antialiased">
 
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden transition-opacity"></div>
 
-    <!-- Role-Adaptive Sidebar Navigation -->
+    <!-- Role-Adaptive Sidebar Navigation (Unified Dark Navy #0B1120) -->
     <aside id="app-sidebar"
-           class="fixed inset-y-0 left-0 z-50 w-72 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static lg:inset-auto lg:shrink-0 {{ $isAdmin ? 'bg-[#0B1221] text-slate-300 border-r border-slate-800/90' : 'bg-[#1E293B] text-slate-200 border-r border-slate-700/70' }}">
+           class="fixed inset-y-0 left-0 z-50 w-72 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static lg:inset-auto lg:shrink-0 bg-[#0B1120] text-slate-300 border-r border-slate-800/80">
 
         <!-- Brand Header (Consistent STOCKIFY Identity) -->
-        <div class="h-18 px-5 flex items-center justify-between border-b {{ $isAdmin ? 'border-slate-800/80' : 'border-slate-700/70' }} shrink-0">
+        <div class="h-18 px-5 flex items-center justify-between border-b border-slate-800/80 shrink-0">
             <a href="{{ $isAdmin ? route('admin.dashboard') : route('staff.dashboard') }}" class="group flex items-center gap-3">
                 <div class="relative">
-                    <div class="w-10 h-10 rounded-xl {{ $isAdmin ? 'bg-gradient-to-tr from-blue-600 via-blue-500 to-teal-500 shadow-lg shadow-blue-600/30' : 'bg-gradient-to-tr from-teal-500 to-blue-600 shadow-md shadow-teal-500/25' }} flex items-center justify-center text-white group-hover:scale-105 transition-transform">
+                    <div class="w-10 h-10 rounded-xl {{ $isAdmin ? 'bg-gradient-to-tr from-indigo-600 via-blue-600 to-indigo-500 shadow-lg shadow-indigo-600/30' : 'bg-gradient-to-tr from-teal-500 to-emerald-500 shadow-lg shadow-teal-500/25' }} flex items-center justify-center text-white group-hover:scale-105 transition-transform">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
                     </div>
-                    <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full {{ $isAdmin ? 'bg-teal-400' : 'bg-emerald-400' }} ring-2 {{ $isAdmin ? 'ring-[#0B1221]' : 'ring-[#1E293B]' }}"></span>
+                    <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full {{ $isAdmin ? 'bg-indigo-400' : 'bg-emerald-400 animate-pulse' }} ring-2 ring-[#0B1120]"></span>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="text-lg font-black tracking-tight text-white">STOCKIFY</span>
-                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full {{ $isAdmin ? 'bg-blue-500/20 text-blue-300 border border-blue-400/30' : 'bg-teal-500/20 text-teal-300 border border-teal-400/30' }}">
-                            {{ $isAdmin ? 'PRO ERP' : 'OPS' }}
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full {{ $isAdmin ? 'badge-shimmer bg-indigo-500/20 text-indigo-300 border border-indigo-400/30' : 'bg-teal-500/20 text-teal-300 border border-teal-400/30' }}">
+                            {{ $isAdmin ? 'PRO' : 'OPS' }}
                         </span>
                     </div>
-                    <p class="text-[11px] font-medium {{ $isAdmin ? 'text-slate-400' : 'text-slate-300/80' }}">
+                    <p class="text-[11px] font-medium text-slate-400">
                         {{ $isAdmin ? 'Enterprise Inventory' : 'Operasional Gudang' }}
                     </p>
                 </div>
             </a>
 
-            <button id="sidebar-close-btn" type="button" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition" aria-label="Tutup Menu">
+            <button id="sidebar-close-btn" type="button" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 hover:translate-x-1 transition" aria-label="Tutup Menu">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -78,7 +78,7 @@
                     <div class="px-3 mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Utama &amp; Analitik</div>
                     <div class="space-y-1">
                         <a href="{{ route('admin.dashboard') }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('dashboard', 'admin.dashboard') ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/25' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('dashboard', 'admin.dashboard') ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'text-slate-300 hover:text-white hover:bg-white/5 hover:translate-x-1' }}">
                             <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('dashboard', 'admin.dashboard') ? 'text-teal-300' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                             </svg>
@@ -86,7 +86,7 @@
                         </a>
 
                         <a href="{{ route('items.index') }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('items.*') ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/25' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('items.*') ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'text-slate-300 hover:text-white hover:bg-white/5 hover:translate-x-1' }}">
                             <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('items.*') ? 'text-teal-300' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                             </svg>
@@ -94,7 +94,7 @@
                         </a>
 
                         <a href="{{ route('transactions.create') }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('transactions.create') ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/25' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('transactions.create') ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'text-slate-300 hover:text-white hover:bg-white/5 hover:translate-x-1' }}">
                             <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('transactions.create') ? 'text-teal-300' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
@@ -102,7 +102,7 @@
                         </a>
 
                         <a href="{{ route('transactions.index') }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('transactions.index') ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/25' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('transactions.index') ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'text-slate-300 hover:text-white hover:bg-white/5 hover:translate-x-1' }}">
                             <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('transactions.index') ? 'text-teal-300' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                             </svg>
@@ -115,7 +115,7 @@
                     <div class="px-3 mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Operasional Gudang</div>
                     <div class="space-y-1">
                         <a href="{{ route('opnames.index') }}"
-                           class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('opnames.*') ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/25' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                           class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('opnames.*') ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'text-slate-300 hover:text-white hover:bg-white/5 hover:translate-x-1' }}">
                             <span class="flex items-center gap-3">
                                 <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('opnames.*') ? 'text-teal-300' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
@@ -126,7 +126,7 @@
                         </a>
 
                         <a href="{{ route('restocks.index') }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('restocks.*') ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/25' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('restocks.*') ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'text-slate-300 hover:text-white hover:bg-white/5 hover:translate-x-1' }}">
                             <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('restocks.*') ? 'text-teal-300' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
@@ -139,7 +139,7 @@
                     <div class="px-3 mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Master &amp; Administrasi</div>
                     <div class="space-y-1">
                         <a href="{{ route('categories.index') }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('categories.*') ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/25' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('categories.*') ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'text-slate-300 hover:text-white hover:bg-white/5 hover:translate-x-1' }}">
                             <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('categories.*') ? 'text-teal-300' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                             </svg>
@@ -147,7 +147,7 @@
                         </a>
 
                         <a href="{{ route('suppliers.index') }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('suppliers.*') ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/25' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('suppliers.*') ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'text-slate-300 hover:text-white hover:bg-white/5 hover:translate-x-1' }}">
                             <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('suppliers.*') ? 'text-teal-300' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                             </svg>
@@ -155,7 +155,7 @@
                         </a>
 
                         <a href="{{ route('users.index') }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('users.*') ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/25' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('users.*') ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'text-slate-300 hover:text-white hover:bg-white/5 hover:translate-x-1' }}">
                             <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('users.*') ? 'text-teal-300' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                             </svg>
@@ -163,7 +163,7 @@
                         </a>
 
                         <a href="{{ route('audit-logs.index') }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('audit-logs.*') ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/25' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('audit-logs.*') ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'text-slate-300 hover:text-white hover:bg-white/5 hover:translate-x-1' }}">
                             <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('audit-logs.*') ? 'text-teal-300' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
@@ -171,7 +171,7 @@
                         </a>
 
                         <a href="{{ route('profile.edit') }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('profile.*') ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/25' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('profile.*') ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'text-slate-300 hover:text-white hover:bg-white/5 hover:translate-x-1' }}">
                             <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('profile.*') ? 'text-teal-300' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -186,7 +186,7 @@
                     <div class="px-3 mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Menu Operasional</div>
                     <div class="space-y-1.5">
                         <a href="{{ route('staff.dashboard') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('dashboard', 'staff.dashboard') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('dashboard', 'staff.dashboard') ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-[0_0_18px_rgba(13,148,136,0.38)]' : 'text-slate-200 hover:text-white hover:bg-white/10 hover:translate-x-1' }}">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                             </svg>
@@ -194,7 +194,7 @@
                         </a>
 
                         <a href="{{ route('items.index') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('items.*') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('items.*') ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-[0_0_18px_rgba(13,148,136,0.38)]' : 'text-slate-200 hover:text-white hover:bg-white/10 hover:translate-x-1' }}">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                             </svg>
@@ -202,7 +202,7 @@
                         </a>
 
                         <a href="{{ route('transactions.create') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('transactions.create') && !request()->has('type') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('transactions.create') && !request()->has('type') ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-[0_0_18px_rgba(13,148,136,0.38)]' : 'text-slate-200 hover:text-white hover:bg-white/10 hover:translate-x-1' }}">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                             </svg>
@@ -226,7 +226,7 @@
                         </a>
 
                         <a href="{{ route('transactions.index') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('transactions.index') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('transactions.index') ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-[0_0_18px_rgba(13,148,136,0.38)]' : 'text-slate-200 hover:text-white hover:bg-white/10 hover:translate-x-1' }}">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
@@ -234,7 +234,7 @@
                         </a>
 
                         <a href="{{ route('opnames.index') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('opnames.*') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('opnames.*') ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-[0_0_18px_rgba(13,148,136,0.38)]' : 'text-slate-200 hover:text-white hover:bg-white/10 hover:translate-x-1' }}">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                             </svg>
@@ -242,7 +242,7 @@
                         </a>
 
                         <a href="{{ route('restocks.index') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('restocks.*') ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                           class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('restocks.*') ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-[0_0_18px_rgba(13,148,136,0.38)]' : 'text-slate-200 hover:text-white hover:bg-white/10 hover:translate-x-1' }}">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
@@ -255,15 +255,15 @@
 
         <!-- Sidebar Footer User Card -->
         @auth
-            <div class="p-3.5 border-t {{ $isAdmin ? 'border-slate-800/80 bg-slate-900/60' : 'border-slate-700/70 bg-slate-900/30' }}">
+            <div class="p-3.5 border-t border-slate-800/80 bg-slate-900/60">
                 <div class="flex items-center justify-between gap-2">
                     <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 min-w-0 group" title="Profil &amp; Ganti Password">
-                        <div class="w-9 h-9 rounded-xl {{ $isAdmin ? 'bg-blue-600' : 'bg-teal-600' }} text-white flex items-center justify-center font-black text-xs shrink-0">
+                        <div class="w-9 h-9 rounded-xl {{ $isAdmin ? 'bg-gradient-to-br from-indigo-600 to-blue-600' : 'bg-gradient-to-br from-teal-500 to-emerald-600' }} text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
                             {{ strtoupper(substr($authUser->name, 0, 2)) }}
                         </div>
                         <div class="min-w-0">
                             <div class="text-xs font-bold text-white truncate group-hover:text-teal-300 transition">{{ $authUser->name }}</div>
-                            <div class="text-[10px] font-bold uppercase tracking-wider {{ $isAdmin ? 'text-blue-400' : 'text-teal-300' }}">
+                            <div class="text-[10px] font-bold uppercase tracking-wider {{ $isAdmin ? 'text-indigo-400' : 'text-emerald-400' }}">
                                 {{ $isAdmin ? 'Administrator' : 'Staff Gudang' }}
                             </div>
                         </div>
@@ -295,10 +295,17 @@
                 </button>
 
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider {{ $isAdmin ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-teal-50 text-teal-700 border border-teal-200' }}">
-                        <span class="w-1.5 h-1.5 rounded-full {{ $isAdmin ? 'bg-blue-600' : 'bg-teal-500' }}"></span>
-                        {{ $isAdmin ? 'Admin ERP' : 'Staff Operasional' }}
-                    </span>
+                    @if ($isAdmin)
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider badge-shimmer bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+                            ADMIN ERP
+                        </span>
+                    @else
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            STAFF OPERASIONAL
+                        </span>
+                    @endif
                     <span class="text-xs sm:text-sm font-semibold text-slate-500 truncate">
                         {{ now()->translatedFormat('l, d F Y') }}
                     </span>
@@ -307,23 +314,23 @@
 
             <div class="flex items-center gap-2.5 shrink-0">
                 @if ($isAdmin)
-                    <a href="{{ route('items.create') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
-                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="{{ route('items.create') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] transition">
+                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                         </svg>
                         <span>Tambah Barang</span>
                     </a>
-                    <a href="{{ route('transactions.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-600/20 transition">
+                    <a href="{{ route('transactions.create') }}" class="btn-shimmer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 shadow-sm shadow-indigo-600/20 active:scale-[0.98] transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                         </svg>
                         <span>+ Transaksi</span>
                     </a>
                 @else
-                    <a href="{{ route('transactions.create', ['type' => 'in']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 shadow-sm transition">
+                    <a href="{{ route('transactions.create', ['type' => 'in']) }}" class="btn-shimmer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 shadow-sm shadow-teal-600/20 active:scale-[0.98] transition">
                         <span>+ Barang Masuk</span>
                     </a>
-                    <a href="{{ route('transactions.create', ['type' => 'out']) }}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition">
+                    <a href="{{ route('transactions.create', ['type' => 'out']) }}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] transition">
                         <span>- Barang Keluar</span>
                     </a>
                 @endif

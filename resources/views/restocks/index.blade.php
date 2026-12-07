@@ -319,8 +319,8 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="py-12 text-center text-sm text-slate-400">
-                                        Belum ada order pengadaan yang dibuat.
+                                    <td colspan="5" class="p-0">
+                                        <x-empty-state :accent="auth()->user()->isAdmin() ? 'indigo' : 'teal'" title="Belum ada order pengadaan" description="Belum ada order pengadaan yang dibuat." />
                                     </td>
                                 </tr>
                             @endforelse

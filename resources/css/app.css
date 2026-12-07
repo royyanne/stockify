@@ -54,6 +54,126 @@
     color: #0f172a !important;
 }
 
+/* Role-Based Workspace Atmospheres */
+.bg-admin-mesh {
+    background-color: #F4F7FB;
+    background-image:
+        radial-gradient(circle at 92% 4%, rgba(79, 70, 229, 0.075) 0%, rgba(37, 99, 235, 0.04) 24%, transparent 52%),
+        radial-gradient(circle at 12% 96%, rgba(37, 99, 235, 0.04) 0%, transparent 45%);
+}
+
+.bg-staff-dots {
+    background-color: #F8FAFC;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.3) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* Enterprise Multi-Layered Card Surface */
+.saas-card {
+    background-color: #ffffff;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 1rem;
+    box-shadow: 0 8px 30px rgb(0, 0, 0, 0.04);
+}
+
+/* Staggered Entrance Keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stagger-1 { animation-delay: 40ms; }
+.stagger-2 { animation-delay: 80ms; }
+.stagger-3 { animation-delay: 120ms; }
+.stagger-4 { animation-delay: 160ms; }
+.stagger-5 { animation-delay: 200ms; }
+.stagger-6 { animation-delay: 240ms; }
+
+/* Subtle Shimmer Sweep for Primary Buttons & Admin Badge */
+@keyframes shimmerSweep {
+    0% { transform: translateX(-120%) skewX(-18deg); }
+    100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+.btn-shimmer,
+.badge-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-shimmer::after,
+.badge-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: translateX(-120%) skewX(-18deg);
+    pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+    animation: shimmerSweep 0.75s ease-out;
+}
+
+.badge-shimmer::after {
+    animation: shimmerSweep 3.8s ease-in-out infinite;
+}
+
+/* Tactile Form Inputs & Role-Aware Focus Rings */
+.theme-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+.theme-admin select,
+.theme-admin textarea,
+.theme-staff input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+.theme-staff select,
+.theme-staff textarea {
+    background-color: rgba(248, 250, 252, 0.7);
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
+.theme-admin select:focus,
+.theme-admin textarea:focus {
+    background-color: #ffffff;
+    border-color: #4F46E5;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+    outline: none;
+}
+
+.theme-staff input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
+.theme-staff select:focus,
+.theme-staff textarea:focus {
+    background-color: #ffffff;
+    border-color: #0D9488;
+    box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14);
+    outline: none;
+}
+
+/* Role-Aware Table Row Hover Highlights */
+.theme-admin table tbody tr {
+    transition: background-color 0.15s ease;
+}
+.theme-admin table tbody tr:hover {
+    background-color: rgba(79, 70, 229, 0.035);
+}
+
+.theme-staff table tbody tr {
+    transition: background-color 0.15s ease;
+}
+.theme-staff table tbody tr:hover {
+    background-color: rgba(13, 148, 136, 0.045);
+}
+
 /* Subtle glow and animations */
 @keyframes pulseSubtle {
     0%, 100% { opacity: 1; }

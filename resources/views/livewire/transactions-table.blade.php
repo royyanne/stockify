@@ -169,8 +169,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-16 text-center text-slate-400 text-sm">
-                                Belum ada riwayat mutasi stok yang tercatat sesuai filter Anda.
+                            <td colspan="8" class="p-0">
+                                <x-empty-state :accent="auth()->user()->isAdmin() ? 'indigo' : 'teal'" title="Belum ada riwayat mutasi stok" description="Belum ada riwayat mutasi stok yang tercatat sesuai filter Anda." />
                             </td>
                         </tr>
                     @endforelse

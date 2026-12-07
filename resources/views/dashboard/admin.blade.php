@@ -4,18 +4,18 @@
 <div class="space-y-6">
 
     <!-- Enterprise ERP Header Banner -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B1221] via-[#111C35] to-[#0F2942] text-white p-6 sm:p-8 shadow-lg border border-slate-800/80">
-        <div class="absolute -right-16 -top-16 w-72 h-72 bg-blue-500/15 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute right-1/4 -bottom-16 w-56 h-56 bg-teal-500/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="animate-fade-in-up relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B1120] via-[#111C35] to-[#1E1B4B] text-white p-6 sm:p-8 shadow-[0_20px_50px_rgba(15,23,42,0.16)] border border-slate-800/80">
+        <div class="absolute -right-16 -top-16 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute right-1/4 -bottom-16 w-56 h-56 bg-blue-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="space-y-2 max-w-2xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-teal-300 border border-white/10">
-                    <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold badge-shimmer bg-white/10 text-indigo-200 border border-white/10">
+                    <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
                     <span>ENTERPRISE INVENTORY ERP &bull; ADMIN CONTROL CENTER</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                    Dashboard Eksekutif <span class="text-teal-300">STOCKIFY</span>
+                    Dashboard Eksekutif <span class="text-indigo-300">STOCKIFY</span>
                 </h1>
                 <p class="text-slate-300 text-sm leading-relaxed">
                     Selamat datang, <strong class="text-white">{{ auth()->user()->name }}</strong>. Pantau kesehatan stok, valuasi aset gudang, aktivitas pengguna, dan performa inventaris secara terpusat.
@@ -24,21 +24,21 @@
 
             <div class="flex flex-wrap items-center gap-3 shrink-0">
                 <a href="{{ route('items.create') }}"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-900 bg-white hover:bg-slate-100 shadow-sm transition">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-900 bg-white hover:bg-slate-100 shadow-sm active:scale-[0.98] transition">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
                     </svg>
                     <span>Tambah Barang</span>
                 </a>
                 <a href="{{ route('transactions.create') }}"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/25 transition">
+                   class="btn-shimmer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 shadow-md shadow-indigo-600/25 active:scale-[0.98] transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                     </svg>
                     <span>+ Transaksi Stok</span>
                 </a>
                 <a href="{{ route('audit-logs.index') }}"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-teal-200 bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/30 transition">
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-indigo-200 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 active:scale-[0.98] transition">
                     <span>Audit Log</span>
                 </a>
             </div>
@@ -47,118 +47,118 @@
 
     <!-- 6 Primary Admin KPI Cards -->
     <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-        <a href="{{ route('items.index') }}" class="group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-blue-200 transition-all">
+        <a href="{{ route('items.index') }}" class="animate-fade-in-up stagger-1 group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-1 hover:border-indigo-200 transition-all duration-300">
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Jenis Barang</span>
-                <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-sm shadow-indigo-500/25 flex items-center justify-center group-hover:scale-105 transition-transform">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                 </span>
             </div>
-            <div class="mt-3 text-2xl font-black text-slate-900">{{ number_format($totalItemsCount, 0, ',', '.') }}</div>
-            <div class="mt-1 text-[11px] font-semibold text-blue-600">Total Stok Fisik: {{ number_format($totalStockCount, 0, ',', '.') }} unit</div>
+            <div class="mt-3 text-2xl font-black text-slate-900 tabular-nums">{{ number_format($totalItemsCount, 0, ',', '.') }}</div>
+            <div class="mt-1 text-[11px] font-semibold text-indigo-600 tabular-nums">Total Stok Fisik: {{ number_format($totalStockCount, 0, ',', '.') }} unit</div>
         </a>
 
-        <a href="{{ route('categories.index') }}" class="group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-teal-200 transition-all">
+        <a href="{{ route('categories.index') }}" class="animate-fade-in-up stagger-2 group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-1 hover:border-teal-200 transition-all duration-300">
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Kategori</span>
-                <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-sm shadow-teal-500/25 flex items-center justify-center group-hover:scale-105 transition-transform">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
                 </span>
             </div>
-            <div class="mt-3 text-2xl font-black text-slate-900">{{ number_format($totalCategoriesCount, 0, ',', '.') }}</div>
+            <div class="mt-3 text-2xl font-black text-slate-900 tabular-nums">{{ number_format($totalCategoriesCount, 0, ',', '.') }}</div>
             <div class="mt-1 text-[11px] font-semibold text-teal-600">Klasifikasi aktif</div>
         </a>
 
-        <a href="{{ route('suppliers.index') }}" class="group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-indigo-200 transition-all">
+        <a href="{{ route('suppliers.index') }}" class="animate-fade-in-up stagger-3 group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-1 hover:border-blue-200 transition-all duration-300">
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Supplier</span>
-                <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 text-white shadow-sm shadow-blue-500/25 flex items-center justify-center group-hover:scale-105 transition-transform">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5" /></svg>
                 </span>
             </div>
-            <div class="mt-3 text-2xl font-black text-slate-900">{{ number_format($totalSuppliersCount, 0, ',', '.') }}</div>
-            <div class="mt-1 text-[11px] font-semibold text-indigo-600">Mitra pemasok</div>
+            <div class="mt-3 text-2xl font-black text-slate-900 tabular-nums">{{ number_format($totalSuppliersCount, 0, ',', '.') }}</div>
+            <div class="mt-1 text-[11px] font-semibold text-blue-600">Mitra pemasok</div>
         </a>
 
-        <a href="{{ route('users.index') }}" class="group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-blue-200 transition-all">
+        <a href="{{ route('users.index') }}" class="animate-fade-in-up stagger-4 group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-1 hover:border-slate-300 transition-all duration-300">
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Pengguna</span>
-                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-700 to-slate-900 text-white shadow-sm shadow-slate-700/20 flex items-center justify-center group-hover:scale-105 transition-transform">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197" /></svg>
                 </span>
             </div>
-            <div class="mt-3 text-2xl font-black text-slate-900">{{ number_format($totalUsersCount, 0, ',', '.') }}</div>
+            <div class="mt-3 text-2xl font-black text-slate-900 tabular-nums">{{ number_format($totalUsersCount, 0, ',', '.') }}</div>
             <div class="mt-1 text-[11px] font-semibold text-slate-500">Admin &amp; Staff</div>
         </a>
 
-        <a href="{{ route('restocks.index') }}" class="group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-amber-200 transition-all">
+        <a href="{{ route('restocks.index') }}" class="animate-fade-in-up stagger-5 group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-1 hover:border-rose-200 transition-all duration-300">
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Stok Kritis</span>
-                <span class="w-9 h-9 rounded-xl {{ $criticalStockCount > 0 ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600' }} flex items-center justify-center group-hover:scale-105 transition-transform">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-br {{ $criticalStockCount > 0 ? 'from-rose-500 to-pink-600 shadow-rose-500/25' : 'from-emerald-500 to-teal-600 shadow-emerald-500/25' }} text-white shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
                 </span>
             </div>
-            <div class="mt-3 text-2xl font-black {{ $criticalStockCount > 0 ? 'text-rose-600' : 'text-slate-900' }}">{{ number_format($criticalStockCount, 0, ',', '.') }}</div>
-            <div class="mt-1 text-[11px] font-semibold text-slate-500">{{ $lowStockCount }} menipis &bull; {{ $outOfStockCount }} habis</div>
+            <div class="mt-3 text-2xl font-black tabular-nums {{ $criticalStockCount > 0 ? 'text-rose-600' : 'text-slate-900' }}">{{ number_format($criticalStockCount, 0, ',', '.') }}</div>
+            <div class="mt-1 text-[11px] font-semibold text-slate-500 tabular-nums">{{ $lowStockCount }} menipis &bull; {{ $outOfStockCount }} habis</div>
         </a>
 
-        <a href="{{ route('transactions.index') }}" class="group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-teal-200 transition-all">
+        <a href="{{ route('transactions.index') }}" class="animate-fade-in-up stagger-6 group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-1 hover:border-indigo-200 transition-all duration-300">
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Transaksi</span>
-                <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-sm shadow-violet-500/25 flex items-center justify-center group-hover:scale-105 transition-transform">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
                 </span>
             </div>
-            <div class="mt-3 text-2xl font-black text-slate-900">{{ number_format($totalTransactionsCount, 0, ',', '.') }}</div>
-            <div class="mt-1 text-[11px] font-semibold text-teal-600">Mutasi tercatat</div>
+            <div class="mt-3 text-2xl font-black text-slate-900 tabular-nums">{{ number_format($totalTransactionsCount, 0, ',', '.') }}</div>
+            <div class="mt-1 text-[11px] font-semibold text-indigo-600">Mutasi tercatat</div>
         </a>
     </div>
 
     <!-- Financial Valuation & Operational Status Strip -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex items-center justify-between">
+    <div class="animate-fade-in-up stagger-3 grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="saas-card p-6 hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Estimasi Valuasi Aset</span>
-                <div class="mt-2 text-2xl sm:text-3xl font-black text-slate-900">
+                <div class="mt-2 text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">
                     Rp {{ number_format($totalInventoryValue, 0, ',', '.') }}
                 </div>
                 <p class="mt-1 text-xs text-slate-500">Akumulasi nilai stok gudang aktif (Hanya Admin)</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div class="saas-card p-6 hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Approval Stock Opname</span>
-                <div class="mt-2 text-2xl font-black {{ $pendingOpnamesCount > 0 ? 'text-amber-600' : 'text-slate-900' }}">
+                <div class="mt-2 text-2xl font-black tabular-nums {{ $pendingOpnamesCount > 0 ? 'text-amber-600' : 'text-slate-900' }}">
                     {{ $pendingOpnamesCount }} Menunggu
                 </div>
-                <a href="{{ route('opnames.index') }}" class="mt-1 inline-block text-xs font-bold text-blue-600 hover:text-blue-800">Tinjau Pengajuan &rarr;</a>
+                <a href="{{ route('opnames.index') }}" class="mt-1 inline-block text-xs font-bold text-indigo-600 hover:text-indigo-800">Tinjau Pengajuan &rarr;</a>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/20 flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m-6 9l2 2 4-4" /></svg>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div class="saas-card p-6 hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Order Pengadaan Aktif</span>
-                <div class="mt-2 text-2xl font-black text-slate-900">
+                <div class="mt-2 text-2xl font-black text-slate-900 tabular-nums">
                     {{ $activeRestocksCount }} PO Berjalan
                 </div>
                 <a href="{{ route('restocks.index') }}" class="mt-1 inline-block text-xs font-bold text-teal-600 hover:text-teal-800">Kelola Pengadaan &rarr;</a>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-md shadow-teal-500/20 flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
             </div>
         </div>
     </div>
 
     <!-- Dual Charts: Stock Movement & Inventory Development -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
+    <div class="animate-fade-in-up stagger-4 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="saas-card p-6">
             <div class="flex items-center justify-between mb-5">
                 <div>
                     <h2 class="text-base font-extrabold text-slate-900">Grafik Pergerakan Stok (7 Hari Terakhir)</h2>
@@ -171,7 +171,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
+        <div class="saas-card p-6">
             <div class="flex items-center justify-between mb-5">
                 <div>
                     <h2 class="text-base font-extrabold text-slate-900">Grafik Perkembangan Inventaris</h2>
@@ -189,9 +189,9 @@
     <livewire:dashboard-quick-search />
 
     <!-- System Notifications & All-User Activity Feed -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="animate-fade-in-up stagger-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- System Notifications -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="saas-card overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-extrabold text-slate-900">Notifikasi Sistem</h2>
@@ -250,7 +250,7 @@
         </div>
 
         <!-- All User Activities -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="saas-card overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-extrabold text-slate-900">Aktivitas Seluruh Pengguna</h2>
@@ -272,19 +272,19 @@
                                 Oleh <strong class="text-slate-700">{{ $tx->user?->name ?? '-' }}</strong> &bull; {{ $tx->created_at?->diffForHumans() }}
                             </div>
                         </div>
-                        <div class="text-sm font-black {{ $tx->type === 'in' ? 'text-teal-600' : 'text-blue-600' }} shrink-0">
+                        <div class="text-sm font-black tabular-nums {{ $tx->type === 'in' ? 'text-teal-600' : 'text-indigo-600' }} shrink-0">
                             {{ $tx->type === 'in' ? '+' : '-' }}{{ number_format($tx->quantity) }}
                         </div>
                     </div>
                 @empty
-                    <div class="px-6 py-10 text-center text-xs text-slate-400">Belum ada aktivitas transaksi tercatat.</div>
+                    <x-empty-state accent="indigo" title="Belum ada aktivitas transaksi" description="Semua pergerakan barang masuk dan keluar akan tampil secara real-time di sini." />
                 @endforelse
             </div>
         </div>
     </div>
 
     <!-- Inventory Performance Summary (Preserving All Analytics Headings) -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 space-y-6">
+    <div class="animate-fade-in-up stagger-6 saas-card p-6 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
                 <h2 class="text-base font-extrabold text-slate-900">Ringkasan Performa Inventaris</h2>

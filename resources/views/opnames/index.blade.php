@@ -189,7 +189,7 @@
                     @endif
 
                     <button type="submit"
-                            class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-600 hover:brightness-110 active:scale-95 shadow-lg shadow-indigo-600/25 transition-all">
+                            class="btn-shimmer w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-600 hover:brightness-110 active:scale-[0.98] shadow-lg shadow-indigo-600/25 transition-all">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -201,7 +201,7 @@
 
         {{-- Opname List Table --}}
         <div class="lg:col-span-2">
-            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="saas-card overflow-hidden">
                 <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h2 class="text-base font-extrabold text-slate-900">
@@ -335,8 +335,8 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ auth()->user()->isAdmin() ? 8 : 7 }}" class="py-14 text-center text-slate-400 text-sm">
-                                        Belum ada data pengajuan stock opname.
+                                    <td colspan="{{ auth()->user()->isAdmin() ? 8 : 7 }}" class="p-0">
+                                        <x-empty-state :accent="auth()->user()->isAdmin() ? 'indigo' : 'teal'" title="Belum ada pengajuan stock opname" description="Belum ada data pengajuan stock opname yang tercatat." />
                                     </td>
                                 </tr>
                             @endforelse
