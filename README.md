@@ -177,3 +177,19 @@ Setelah menjalankan `php artisan migrate --seed`, Anda dapat langsung masuk meng
 | **Staff Gudang** | `staff@stockify.com` | `password` |
 
 *(Catatan: Pada mode `APP_ENV=production`, kotak kredensial demo di halaman login otomatis disembunyikan demi keamanan).*
+
+---
+
+## Preview Tampilan
+
+### 1. Halaman Login (Rate Limiting & Forgot Password)
+![Halaman Login STOCKIFY PRO](docs/screenshots/login.png)
+
+### 2. Dashboard Analitik & Pencarian Instan (Livewire)
+![Dashboard STOCKIFY PRO](docs/screenshots/dashboard.png)
+
+### 3. Data Inventaris Barang Reaktif (Livewire)
+![Data Inventaris STOCKIFY PRO](docs/screenshots/items.png)
+
+### 4. Pengadaan & Multi-Item Purchase Order (PO)
+![Pengadaan Multi-Item PO STOCKIFY PRO](docs/screenshots/restocks.png)
