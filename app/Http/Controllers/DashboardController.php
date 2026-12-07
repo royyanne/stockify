@@ -94,6 +94,7 @@ class DashboardController extends Controller
         $staffTransactionsCount = 0;
         $staffInTodayCount = 0;
         $staffOutTodayCount = 0;
+        $staffPendingOpnamesCount = 0;
 
         if ($user->isAdmin()) {
             $totalSuppliersCount = Supplier::count();
@@ -184,6 +185,9 @@ class DashboardController extends Controller
                 ->where('type', 'out')
                 ->whereDate('created_at', today())
                 ->sum('quantity');
+            $staffPendingOpnamesCount = StockOpname::where('user_id', $user->id)
+                ->where('status', 'pending')
+                ->count();
         }
 
         // Expiring soon / expired batches (within 30 days)
@@ -231,6 +235,7 @@ class DashboardController extends Controller
             'staffTransactionsCount' => $staffTransactionsCount,
             'staffInTodayCount' => $staffInTodayCount,
             'staffOutTodayCount' => $staffOutTodayCount,
+            'staffPendingOpnamesCount' => $staffPendingOpnamesCount,
             'user' => $user,
         ]);
     }

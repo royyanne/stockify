@@ -124,6 +124,10 @@
                             <option value="">-- Pilih Barang --</option>
                             @foreach ($items as $item)
                                 <option value="{{ $item->id }}"
+                                        data-name="{{ $item->name }}"
+                                        data-sku="{{ $item->sku }}"
+                                        data-location="{{ $item->storage_location ?? 'Gudang Utama' }}"
+                                        data-image="{{ $item->image_url ?? '' }}"
                                         data-stock="{{ $item->stock }}"
                                         {{ (string) old('item_id') === (string) $item->id ? 'selected' : '' }}>
                                     [{{ $item->sku }}] {{ $item->name }} (Sistem: {{ $item->stock }}){{ $item->storage_location ? ' — '.$item->storage_location : '' }}
@@ -132,14 +136,31 @@
                         </select>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Stok Sistem</span>
-                            <span id="opname-system-stock" class="text-lg font-black text-slate-800">-</span>
+                    <!-- Live Product & Stock Preview Box -->
+                    <div class="p-3.5 rounded-2xl bg-gradient-to-br from-slate-50 to-emerald-50/40 border border-slate-200/80 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <img id="opname-preview-img" src="" alt="Preview Barang" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-xs shrink-0">
+                            <div id="opname-preview-svg" class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-50 to-slate-100 border border-emerald-200/70 flex items-center justify-center text-teal-600 shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div id="opname-preview-name" class="text-xs font-extrabold text-slate-900 truncate">Pilih barang untuk preview</div>
+                                <div class="flex items-center gap-2 mt-0.5">
+                                    <span id="opname-preview-sku" class="text-[11px] font-mono font-bold text-teal-700">#---</span>
+                                    <span class="text-slate-300">&bull;</span>
+                                    <span id="opname-preview-location" class="text-[11px] text-slate-500 truncate">Rak: -</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Selisih</span>
-                            <span id="opname-diff-preview" class="text-lg font-black text-slate-500">-</span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Stok Sistem</span>
+                                <span id="opname-system-stock" class="text-base font-black text-slate-800 tabular-nums">-</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Selisih</span>
+                                <span id="opname-diff-preview" class="text-base font-black text-slate-500 tabular-nums font-mono">-</span>
+                            </div>
                         </div>
                     </div>
 
@@ -336,7 +357,7 @@
                             @empty
                                 <tr>
                                     <td colspan="{{ auth()->user()->isAdmin() ? 8 : 7 }}" class="p-0">
-                                        <x-empty-state :accent="auth()->user()->isAdmin() ? 'indigo' : 'teal'" title="Belum ada pengajuan stock opname" description="Belum ada data pengajuan stock opname yang tercatat." />
+                                        <x-empty-state :accent="auth()->user()->isAdmin() ? 'indigo' : 'teal'" variant="clipboard" title="Belum ada pengajuan stock opname" description="Belum ada data pengajuan stock opname yang tercatat." />
                                     </td>
                                 </tr>
                             @endforelse
@@ -361,14 +382,37 @@
         const physicalInput = document.getElementById('physical_stock');
         const sysEl = document.getElementById('opname-system-stock');
         const diffEl = document.getElementById('opname-diff-preview');
+        const previewImg = document.getElementById('opname-preview-img');
+        const previewSvg = document.getElementById('opname-preview-svg');
+        const previewName = document.getElementById('opname-preview-name');
+        const previewSku = document.getElementById('opname-preview-sku');
+        const previewLoc = document.getElementById('opname-preview-location');
 
         function updateOpnamePreview() {
             const option = itemSelect.options[itemSelect.selectedIndex];
             if (!option || !option.value) {
                 sysEl.textContent = '-';
                 diffEl.textContent = '-';
-                diffEl.className = 'text-lg font-black text-slate-500';
+                diffEl.className = 'text-base font-black text-slate-500 tabular-nums font-mono';
+                if (previewName) previewName.textContent = 'Pilih barang untuk preview';
+                if (previewSku) previewSku.textContent = '#---';
+                if (previewLoc) previewLoc.textContent = 'Rak: -';
+                if (previewImg) previewImg.classList.add('hidden');
+                if (previewSvg) previewSvg.classList.remove('hidden');
                 return;
+            }
+
+            if (previewName) previewName.textContent = option.getAttribute('data-name') || 'Barang';
+            if (previewSku) previewSku.textContent = '#' + (option.getAttribute('data-sku') || '---');
+            if (previewLoc) previewLoc.textContent = 'Rak: ' + (option.getAttribute('data-location') || '-');
+            const imgUrl = option.getAttribute('data-image');
+            if (imgUrl && previewImg && previewSvg) {
+                previewImg.src = imgUrl;
+                previewImg.classList.remove('hidden');
+                previewSvg.classList.add('hidden');
+            } else if (previewImg && previewSvg) {
+                previewImg.classList.add('hidden');
+                previewSvg.classList.remove('hidden');
             }
 
             const sysStock = parseInt(option.getAttribute('data-stock') || '0', 10);
@@ -377,7 +421,7 @@
             const physVal = physicalInput.value;
             if (physVal === '') {
                 diffEl.textContent = '-';
-                diffEl.className = 'text-lg font-black text-slate-500';
+                diffEl.className = 'text-base font-black text-slate-500 tabular-nums font-mono';
                 return;
             }
 
@@ -386,13 +430,13 @@
 
             if (diff > 0) {
                 diffEl.textContent = '+' + diff;
-                diffEl.className = 'text-lg font-black text-emerald-600';
+                diffEl.className = 'text-base font-black text-emerald-600 tabular-nums font-mono';
             } else if (diff < 0) {
                 diffEl.textContent = String(diff);
-                diffEl.className = 'text-lg font-black text-rose-600';
+                diffEl.className = 'text-base font-black text-rose-600 tabular-nums font-mono';
             } else {
                 diffEl.textContent = '0 (Cocok)';
-                diffEl.className = 'text-lg font-black text-indigo-600';
+                diffEl.className = 'text-base font-black text-teal-600 tabular-nums font-mono';
             }
         }
 

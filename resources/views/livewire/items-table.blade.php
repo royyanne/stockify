@@ -109,9 +109,9 @@
                             <td class="py-4 px-5">
                                 <div class="flex items-center gap-3">
                                     @if ($item->image_url)
-                                        <img src="{{ $item->image_url }}" alt="{{ $item->name }}" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0">
+                                        <img src="{{ $item->image_url }}" alt="{{ $item->name }}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shadow-sm shrink-0">
                                     @else
-                                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-slate-100 to-indigo-50 border border-slate-200/80 flex items-center justify-center text-slate-400 shrink-0">
+                                        <div class="w-11 h-11 rounded-xl bg-gradient-to-br {{ auth()->user()->isAdmin() ? 'from-indigo-50 to-slate-100 border-indigo-200/70 text-indigo-500' : 'from-emerald-50 to-slate-100 border-emerald-200/70 text-teal-600' }} border flex items-center justify-center shrink-0">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                             </svg>
@@ -144,7 +144,7 @@
                                 </span>
                             </td>
 
-                            <td class="py-4 px-4 text-center">
+                            <td class="py-4 px-4 text-center tabular-nums">
                                 @if ($item->stock <= 0)
                                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200 shadow-2xs">
                                         0 (Habis)
@@ -227,7 +227,7 @@
                     @empty
                         <tr>
                             <td colspan="{{ auth()->user()->isAdmin() ? 7 : 5 }}" class="p-0">
-                                <x-empty-state :accent="auth()->user()->isAdmin() ? 'indigo' : 'teal'" title="Tidak ada barang ditemukan" description="Kriteria pencarian atau filter tidak cocok dengan data apapun.">
+                                <x-empty-state :accent="auth()->user()->isAdmin() ? 'indigo' : 'teal'" variant="warehouse" title="Tidak ada barang ditemukan" description="Kriteria pencarian atau filter tidak cocok dengan data apapun.">
                                     @if ($search !== '' || $categoryId !== '' || $status !== '')
                                         <x-slot:action>
                                             <button type="button" wire:click="resetFilters" class="px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 active:scale-[0.98] transition">

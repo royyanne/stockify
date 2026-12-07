@@ -283,7 +283,28 @@
     </aside>
 
     <!-- Main Content Shell -->
-    <div class="flex-1 flex flex-col min-w-0">
+    <div class="flex-1 flex flex-col min-w-0 relative">
+
+        @if (!$isAdmin)
+            <!-- Subtle Logistics & Warehouse SVG Watermark Pattern for Staff -->
+            <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-[0.035] text-emerald-900" aria-hidden="true">
+                <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <pattern id="warehouse-watermark" width="220" height="220" patternUnits="userSpaceOnUse">
+                            <!-- Cardboard Box -->
+                            <path d="M24 38l22-12 22 12v24L46 74 24 62V38zm22-12v24m0 0l22-12m-22 12L24 38" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                            <!-- Warehouse Rack -->
+                            <path d="M135 28v52m44-52v52m-44-36h44m-44 20h44M143 38h12v6h-12zm18 0h10v6h-10zm-18 20h16v6h-16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            <!-- Barcode Scanner -->
+                            <path d="M36 142h6m4 0h3m4 0h7m4 0h4m-28 8v12m5-12v12m4-12v12m6-12v12m5-12v12m4-12v12m4-12v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            <!-- Pallet -->
+                            <path d="M130 170h56v8h-56zm8 8v8m20-8v8m20-8v8m-48 8h56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#warehouse-watermark)" />
+                </svg>
+            </div>
+        @endif
 
         <!-- Top Workspace Header Bar -->
         <header class="sticky top-0 z-30 h-18 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">

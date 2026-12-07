@@ -92,7 +92,7 @@ test('admin cannot access staff dashboard and staff cannot access admin dashboar
 
     $this->actingAs($staff)->get(route('staff.dashboard'))
         ->assertStatus(200)
-        ->assertSee('Mode Operasional Gudang')
+        ->assertSee('STAFF OPERASIONAL')
         ->assertSee('Lihat Inventaris')
         ->assertDontSee('Manajemen User');
 

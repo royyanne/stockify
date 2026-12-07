@@ -63,9 +63,11 @@
 }
 
 .bg-staff-dots {
-    background-color: #F8FAFC;
-    background-image: radial-gradient(rgba(148, 163, 184, 0.3) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-color: #F4F7F9;
+    background-image:
+        radial-gradient(rgba(16, 185, 129, 0.14) 1px, transparent 1px),
+        linear-gradient(135deg, #F4F7F9 0%, #F7FAFC 55%, rgba(236, 253, 245, 0.45) 100%);
+    background-size: 22px 22px, 100% 100%;
 }
 
 /* Enterprise Multi-Layered Card Surface */
@@ -154,8 +156,8 @@
 .theme-staff select:focus,
 .theme-staff textarea:focus {
     background-color: #ffffff;
-    border-color: #0D9488;
-    box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14);
+    border-color: #10B981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
     outline: none;
 }
 

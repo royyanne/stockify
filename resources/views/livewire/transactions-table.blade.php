@@ -1,25 +1,25 @@
 <div class="space-y-6">
     <!-- Summary Metrics (Livewire Reactive) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex items-center justify-between">
+        <div class="saas-card p-5 flex items-center justify-between">
             <div>
                 <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Unit Masuk (Terfilter)</div>
-                <div class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">+{{ number_format($totalInQty, 0, ',', '.') }} <span class="text-xs font-bold text-slate-400">Unit</span></div>
+                <div class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1 tabular-nums">+{{ number_format($totalInQty, 0, ',', '.') }} <span class="text-xs font-bold text-slate-400">Unit</span></div>
             </div>
-            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-lg">&darr;</div>
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-sm shadow-teal-500/20 flex items-center justify-center font-black text-lg">&darr;</div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex items-center justify-between">
+        <div class="saas-card p-5 flex items-center justify-between">
             <div>
                 <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Unit Keluar (Terfilter)</div>
-                <div class="text-2xl sm:text-3xl font-black text-rose-600 mt-1">-{{ number_format($totalOutQty, 0, ',', '.') }} <span class="text-xs font-bold text-slate-400">Unit</span></div>
+                <div class="text-2xl sm:text-3xl font-black text-rose-600 mt-1 tabular-nums">-{{ number_format($totalOutQty, 0, ',', '.') }} <span class="text-xs font-bold text-slate-400">Unit</span></div>
             </div>
-            <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center font-black text-lg">&uarr;</div>
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-sm shadow-rose-500/20 flex items-center justify-center font-black text-lg">&uarr;</div>
         </div>
     </div>
 
     <!-- Filter & Search Card -->
-    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
+    <div class="saas-card p-5 sm:p-6 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
             <div class="lg:col-span-4">
                 <label for="tx-search" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Cari Log / Catatan</label>
@@ -111,11 +111,22 @@
                             </td>
                             <td class="py-4 px-5">
                                 @if ($tx->item)
-                                    <a href="{{ route('items.show', $tx->item) }}" class="font-bold text-slate-900 hover:text-indigo-600 transition block">
-                                        {{ $tx->item->name }}
-                                    </a>
-                                    <div class="text-[11px] text-slate-400">
-                                        Kategori: {{ $tx->item->category?->name ?? '-' }} &bull; SKU: #{{ $tx->item->sku }}
+                                    <div class="flex items-center gap-3">
+                                        @if ($tx->item->image_url)
+                                            <img src="{{ $tx->item->image_url }}" alt="{{ $tx->item->name }}" class="w-9 h-9 rounded-lg object-cover border border-slate-200 shadow-xs shrink-0">
+                                        @else
+                                            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-50 to-slate-100 border border-emerald-200/70 flex items-center justify-center text-teal-600 shrink-0">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                                            </div>
+                                        @endif
+                                        <div class="min-w-0">
+                                            <a href="{{ route('items.show', $tx->item) }}" class="font-bold text-slate-900 hover:text-teal-600 transition block truncate">
+                                                {{ $tx->item->name }}
+                                            </a>
+                                            <div class="text-[11px] text-slate-400">
+                                                {{ $tx->item->category?->name ?? '-' }} &bull; <span class="font-mono text-slate-500">#{{ $tx->item->sku }}</span>
+                                            </div>
+                                        </div>
                                     </div>
                                 @else
                                     <span class="text-rose-500 italic">Barang telah dihapus</span>
@@ -123,16 +134,18 @@
                             </td>
                             <td class="py-4 px-4 text-center">
                                 @if ($tx->type === 'in')
-                                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" /></svg>
                                         Stok Masuk
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200 shadow-2xs">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200 shadow-2xs">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                                         Stok Keluar
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-4 px-4 text-center">
+                            <td class="py-4 px-4 text-center tabular-nums">
                                 <span class="text-sm font-black {{ $tx->type === 'in' ? 'text-emerald-700' : 'text-rose-700' }}">
                                     {{ $tx->type === 'in' ? '+' : '-' }}{{ number_format($tx->quantity, 0, ',', '.') }}
                                 </span>
@@ -170,7 +183,7 @@
                     @empty
                         <tr>
                             <td colspan="8" class="p-0">
-                                <x-empty-state :accent="auth()->user()->isAdmin() ? 'indigo' : 'teal'" title="Belum ada riwayat mutasi stok" description="Belum ada riwayat mutasi stok yang tercatat sesuai filter Anda." />
+                                <x-empty-state :accent="auth()->user()->isAdmin() ? 'indigo' : 'teal'" variant="clipboard" title="Belum ada riwayat mutasi stok" description="Belum ada riwayat mutasi stok yang tercatat sesuai filter Anda." />
                             </td>
                         </tr>
                     @endforelse
