@@ -2,6 +2,12 @@
 
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\User;
+
+beforeEach(function () {
+    $this->admin = User::factory()->admin()->create();
+    $this->actingAs($this->admin);
+});
 
 test('dashboard page renders successfully with statistics', function () {
     $category = Category::factory()->create(['name' => 'Elektronik']);
@@ -26,7 +32,7 @@ test('dashboard page renders successfully with statistics', function () {
     $response->assertSee('STOCKIFY');
     $response->assertSee('Total Jenis Barang');
     $response->assertSee('Total Stok Fisik');
-    $response->assertSee('Nilai Aset Stok');
+    $response->assertSee('Estimasi Valuasi Aset');
     $response->assertSee('Laptop ROG');
     $response->assertSee('Mouse Gaming');
     $response->assertSee('Elektronik');

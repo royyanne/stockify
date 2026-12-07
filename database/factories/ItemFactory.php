@@ -22,6 +22,7 @@ class ItemFactory extends Factory
             'category_id' => Category::factory(),
             'name' => fake()->words(3, true),
             'stock' => fake()->numberBetween(0, 100),
+            'min_stock' => 5,
             'price' => fake()->numberBetween(10, 500) * 1000,
             'description' => fake()->optional()->sentence(),
         ];

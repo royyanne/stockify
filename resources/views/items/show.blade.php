@@ -49,7 +49,17 @@
         
         <!-- Top Status Bar -->
         <div class="p-6 sm:p-8 bg-gradient-to-r from-slate-50 via-indigo-50/20 to-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-4">
+                @if ($item->image_url)
+                    <img src="{{ $item->image_url }}" alt="{{ $item->name }}" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shadow-xs">
+                @else
+                    <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-300 shadow-xs">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                @endif
+                <div class="flex flex-wrap items-center gap-2">
                 <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 border border-indigo-200 shadow-2xs">
                     Kategori: {{ $item->category->name }}
                 </span>
@@ -70,6 +80,7 @@
                         Status: Stok Aman
                     </span>
                 @endif
+                </div>
             </div>
 
             <div class="text-xs font-mono font-bold text-slate-500">
@@ -114,6 +125,14 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs text-slate-500">
                 <div>
+                    <span class="font-bold text-slate-700">Lokasi Rak / Zona:</span>
+                    <div class="mt-0.5 text-slate-600">{{ $item->storage_location ?: 'Belum ditentukan' }}</div>
+                </div>
+                <div>
+                    <span class="font-bold text-slate-700">Supplier Utama:</span>
+                    <div class="mt-0.5 text-slate-600">{{ $item->supplier?->name ?? 'Belum ditentukan' }}</div>
+                </div>
+                <div>
                     <span class="font-bold text-slate-700">Tanggal Pencatatan Awal:</span>
                     <div class="mt-0.5 text-slate-600">{{ $item->created_at->translatedFormat('l, d F Y — H:i') }} WIB</div>
                 </div>
@@ -121,6 +140,55 @@
                     <span class="font-bold text-slate-700">Terakhir Kali Diperbarui:</span>
                     <div class="mt-0.5 text-slate-600">{{ $item->updated_at->translatedFormat('l, d F Y — H:i') }} WIB</div>
                 </div>
+            </div>
+
+            {{-- Batch & Expiry Tracking Section --}}
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Pelacakan Batch / Lot & Kedaluwarsa</h3>
+                    @if ($item->category?->track_expiry)
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                            Kategori Sensitif Kedaluwarsa
+                        </span>
+                    @endif
+                </div>
+
+                @if ($item->batches->isNotEmpty())
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+                        <table class="w-full text-left text-xs text-slate-600">
+                            <thead class="bg-slate-50 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider border-b border-slate-200/80">
+                                <tr>
+                                    <th class="py-2.5 px-4">No. Batch / Lot</th>
+                                    <th class="py-2.5 px-4 text-center">Kuantitas</th>
+                                    <th class="py-2.5 px-4">Tanggal Kedaluwarsa</th>
+                                    <th class="py-2.5 px-4 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach ($item->batches as $batch)
+                                    <tr>
+                                        <td class="py-2.5 px-4 font-mono font-bold text-slate-900">{{ $batch->batch_number }}</td>
+                                        <td class="py-2.5 px-4 text-center font-bold">{{ $batch->quantity }} Unit</td>
+                                        <td class="py-2.5 px-4">{{ $batch->expired_at ? $batch->expired_at->translatedFormat('d M Y') : '-' }}</td>
+                                        <td class="py-2.5 px-4 text-center">
+                                            @if ($batch->isExpired())
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200">Kedaluwarsa</span>
+                                            @elseif ($batch->isExpiringSoon())
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-700 border border-amber-200">Mendekati Expired</span>
+                                            @else
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">Aman</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <p class="text-xs text-slate-400 italic bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        Belum ada catatan batch/lot untuk barang ini. Anda dapat menginput Nomor Batch saat mencatat Stok Masuk.
+                    </p>
+                @endif
             </div>
         </div>
 

@@ -30,7 +30,9 @@ class CategoryController extends Controller
      */
     public function store(StoreCategoryRequest $request): RedirectResponse
     {
-        $category = Category::create($request->validated());
+        $data = $request->validated();
+        $data['track_expiry'] = $request->boolean('track_expiry');
+        $category = Category::create($data);
 
         return redirect()
             ->route('categories.index')
@@ -42,7 +44,9 @@ class CategoryController extends Controller
      */
     public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse
     {
-        $category->update($request->validated());
+        $data = $request->validated();
+        $data['track_expiry'] = $request->boolean('track_expiry');
+        $category->update($data);
 
         return redirect()
             ->route('categories.index')

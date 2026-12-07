@@ -4,11 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreItemRequest;
 use App\Http\Requests\UpdateItemRequest;
+use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\Supplier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ItemController extends Controller
 {
@@ -22,7 +26,7 @@ class ItemController extends Controller
         $status = $request->query('status');
         $sortBy = $request->query('sort', 'latest');
 
-        $query = Item::query()->with('category');
+        $query = Item::query()->with(['category', 'supplier']);
 
         if (! blank($searchTerm)) {
             $query->search($searchTerm);
@@ -65,23 +69,38 @@ class ItemController extends Controller
     }
 
     /**
-     * Show the form for creating a new inventory item.
+     * Show the form for creating a new inventory item (Admin only).
      */
     public function create(): View
     {
         $categories = Category::orderBy('name')->get();
+        $suppliers = Supplier::orderBy('name')->get();
 
         return view('items.create', [
             'categories' => $categories,
+            'suppliers' => $suppliers,
         ]);
     }
 
     /**
-     * Store a newly created inventory item in storage.
+     * Store a newly created inventory item in storage (Admin only).
      */
     public function store(StoreItemRequest $request): RedirectResponse
     {
-        $item = Item::create($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('items', 'public');
+        }
+
+        $item = Item::create($data);
+
+        AuditLog::record(
+            $item,
+            'created',
+            null,
+            $item->only(['name', 'category_id', 'supplier_id', 'stock', 'min_stock', 'storage_location', 'price'])
+        );
 
         return redirect()
             ->route('items.index')
@@ -93,7 +112,7 @@ class ItemController extends Controller
      */
     public function show(Item $item): View
     {
-        $item->load('category');
+        $item->load(['category', 'supplier', 'batches', 'stockTransactions.user']);
 
         return view('items.show', [
             'item' => $item,
@@ -101,24 +120,52 @@ class ItemController extends Controller
     }
 
     /**
-     * Show the form for editing the specified inventory item.
+     * Show the form for editing the specified inventory item (Admin only).
      */
     public function edit(Item $item): View
     {
         $categories = Category::orderBy('name')->get();
+        $suppliers = Supplier::orderBy('name')->get();
 
         return view('items.edit', [
             'item' => $item,
             'categories' => $categories,
+            'suppliers' => $suppliers,
         ]);
     }
 
     /**
-     * Update the specified inventory item in storage.
+     * Update the specified inventory item in storage (Admin only).
      */
     public function update(UpdateItemRequest $request, Item $item): RedirectResponse
     {
-        $item->update($request->validated());
+        $trackedKeys = ['name', 'category_id', 'supplier_id', 'stock', 'min_stock', 'storage_location', 'price', 'image'];
+        $before = $item->only($trackedKeys);
+
+        $data = $request->validated();
+
+        if ($request->hasFile('image')) {
+            if ($item->image) {
+                Storage::disk('public')->delete($item->image);
+            }
+            $data['image'] = $request->file('image')->store('items', 'public');
+        }
+
+        $item->update($data);
+        $after = $item->fresh()->only($trackedKeys);
+
+        $oldChanged = [];
+        $newChanged = [];
+        foreach ($trackedKeys as $key) {
+            if ((string) ($before[$key] ?? '') !== (string) ($after[$key] ?? '')) {
+                $oldChanged[$key] = $before[$key];
+                $newChanged[$key] = $after[$key];
+            }
+        }
+
+        if ($newChanged !== []) {
+            AuditLog::record($item, 'updated', $oldChanged, $newChanged);
+        }
 
         return redirect()
             ->route('items.index')
@@ -126,15 +173,126 @@ class ItemController extends Controller
     }
 
     /**
-     * Remove the specified inventory item from storage.
+     * Remove the specified inventory item from storage (Admin only).
      */
     public function destroy(Item $item): RedirectResponse
     {
         $itemName = $item->name;
+
+        if ($item->image) {
+            Storage::disk('public')->delete($item->image);
+        }
+
+        AuditLog::record(
+            $item,
+            'deleted',
+            $item->only(['name', 'category_id', 'supplier_id', 'stock', 'min_stock', 'price']),
+            null
+        );
+
         $item->delete();
 
         return redirect()
             ->route('items.index')
             ->with('success', "Barang '{$itemName}' berhasil dihapus dari inventaris!");
+    }
+
+    /**
+     * Export items inventory data to native CSV (Admin only).
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        $filename = 'stockify-data-inventaris-'.date('Ymd-His').'.csv';
+
+        $query = Item::with(['category', 'supplier'])->latest('id');
+
+        if ($request->filled('category_id')) {
+            $query->category((int) $request->query('category_id'));
+        }
+        if ($request->filled('status')) {
+            $query->stockStatus($request->query('status'));
+        }
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ];
+
+        return response()->stream(function () use ($query) {
+            $handle = fopen('php://output', 'w');
+
+            // UTF-8 BOM
+            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            // CSV Header Row
+            fputcsv($handle, [
+                'ID Barang',
+                'Kode SKU',
+                'Nama Barang',
+                'Kategori',
+                'Supplier',
+                'Lokasi Rak',
+                'Stok Fisik Saat Ini',
+                'Batas Stok Minimum',
+                'Harga Satuan (Rp)',
+                'Total Valuasi Aset (Rp)',
+                'Status Stok',
+                'Tanggal Dibuat',
+            ]);
+
+            $query->chunk(100, function ($items) use ($handle) {
+                foreach ($items as $item) {
+                    $status = 'Aman';
+                    if ($item->stock <= 0) {
+                        $status = 'Habis';
+                    } elseif ($item->isLowStock()) {
+                        $status = 'Menipis';
+                    }
+
+                    fputcsv($handle, [
+                        $item->id,
+                        '#ITM-'.str_pad($item->id, 4, '0', STR_PAD_LEFT),
+                        $item->name,
+                        $item->category?->name ?? '-',
+                        $item->supplier?->name ?? '-',
+                        $item->storage_location ?? '-',
+                        $item->stock,
+                        $item->min_stock ?? 5,
+                        (float) $item->price,
+                        (float) $item->total_value,
+                        $status,
+                        $item->created_at->format('Y-m-d H:i:s'),
+                    ]);
+                }
+            });
+
+            fclose($handle);
+        }, 200, $headers);
+    }
+
+    /**
+     * Display a clean printable view for items report.
+     */
+    public function printReport(Request $request): View
+    {
+        $query = Item::with(['category', 'supplier'])->latest('id');
+
+        if ($request->filled('category_id')) {
+            $query->category((int) $request->query('category_id'));
+        }
+        if ($request->filled('status')) {
+            $query->stockStatus($request->query('status'));
+        }
+
+        $items = $query->get();
+
+        return view('items.print', [
+            'items' => $items,
+            'totalStock' => $items->sum('stock'),
+            'totalValue' => $items->sum(fn ($i) => $i->total_value),
+        ]);
     }
 }

@@ -29,7 +29,7 @@
     <!-- Edit Form Card -->
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-10 relative overflow-hidden">
         
-        <form action="{{ route('items.update', $item) }}" method="POST" id="edit-item-form" novalidate class="space-y-6">
+        <form action="{{ route('items.update', $item) }}" method="POST" enctype="multipart/form-data" id="edit-item-form" novalidate class="space-y-6">
             @csrf
             @method('PUT')
 
@@ -96,6 +96,36 @@
                         {{ $message }}
                     </p>
                 @enderror
+            </div>
+
+            <!-- Grid 2 Kolom: Supplier & Lokasi Rak -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label for="supplier_id" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                        Supplier Utama <span class="text-slate-400 font-normal">(Opsional)</span>
+                    </label>
+                    <select name="supplier_id" id="supplier_id"
+                            class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition-all">
+                        <option value="">-- Pilih Supplier --</option>
+                        @foreach ($suppliers as $sup)
+                            <option value="{{ $sup->id }}" {{ (string) old('supplier_id', $item->supplier_id) === (string) $sup->id ? 'selected' : '' }}>
+                                {{ $sup->name }} (Lead Time: {{ $sup->lead_time_days }} hr)
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="storage_location" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                        Lokasi Rak / Zona Gudang
+                    </label>
+                    <input type="text"
+                           name="storage_location"
+                           id="storage_location"
+                           value="{{ old('storage_location', $item->storage_location) }}"
+                           placeholder="Contoh: Rak A-02 / Zona Elektronik"
+                           class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white transition-all">
+                </div>
             </div>
 
             <!-- Grid 2 Kolom: Stok & Harga -->
@@ -182,7 +212,31 @@
                 </div>
             </div>
 
-            <!-- 5. Keterangan / Deskripsi -->
+            <!-- 5. Foto Produk (Opsional) -->
+            <div>
+                <label for="image" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                    Foto Produk <span class="text-slate-400 font-normal lowercase">(opsional, jpg/png/webp maks 2MB)</span>
+                </label>
+                <div class="flex items-center gap-4">
+                    <div id="image-preview-box" class="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 text-slate-400">
+                        @if ($item->image_url)
+                            <img src="{{ $item->image_url }}" alt="{{ $item->name }}" class="w-full h-full object-cover">
+                        @else
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        @endif
+                    </div>
+                    <input type="file" name="image" id="image" accept="image/jpeg,image/png,image/webp"
+                           onchange="previewProductImage(this)"
+                           class="block w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition">
+                </div>
+                @error('image')
+                    <p class="mt-2 text-xs font-bold text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- 6. Keterangan / Deskripsi -->
             <div>
                 <label for="description" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
                     Deskripsi / Catatan Barang <span class="text-slate-400 font-normal lowercase">(opsional)</span>
@@ -243,6 +297,17 @@
         stockInput.addEventListener('input', calculateTotal);
         priceInput.addEventListener('input', calculateTotal);
         calculateTotal();
+    }
+
+    function previewProductImage(input) {
+        const box = document.getElementById('image-preview-box');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                box.innerHTML = `<img src="${e.target.result}" alt="Preview" class="w-full h-full object-cover">`;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
     }
 </script>
 @endpush

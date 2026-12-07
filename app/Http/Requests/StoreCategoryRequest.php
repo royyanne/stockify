@@ -25,6 +25,7 @@ class StoreCategoryRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:100', 'unique:categories,name'],
             'description' => ['nullable', 'string', 'max:500'],
+            'track_expiry' => ['nullable', 'boolean'],
         ];
     }
 

@@ -20,7 +20,20 @@ class Category extends Model
     protected $fillable = [
         'name',
         'description',
+        'track_expiry',
     ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'track_expiry' => 'boolean',
+        ];
+    }
 
     /**
      * Get all items associated with this category.

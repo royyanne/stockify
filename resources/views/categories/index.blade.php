@@ -74,6 +74,17 @@
                         @enderror
                     </div>
 
+                    <div>
+                        <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 cursor-pointer">
+                            <input type="checkbox" name="track_expiry" value="1" {{ old('track_expiry') ? 'checked' : '' }}
+                                   class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+                            <div class="text-xs">
+                                <span class="font-bold text-slate-800 block">Lacak Batch & Kedaluwarsa</span>
+                                <span class="text-[11px] text-slate-400">Aktifkan untuk kategori sensitif (mis. Makanan & Minuman).</span>
+                            </div>
+                        </label>
+                    </div>
+
                     <button type="submit" 
                             class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-110 shadow-md shadow-indigo-600/20 active:scale-95 transition-all">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -113,7 +124,14 @@
                                         {{ $index + 1 }}
                                     </td>
                                     <td class="py-4 px-5">
-                                        <div class="font-extrabold text-slate-900 text-sm">{{ $cat->name }}</div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="font-extrabold text-slate-900 text-sm">{{ $cat->name }}</span>
+                                            @if ($cat->track_expiry)
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                                    Lacak Expired
+                                                </span>
+                                            @endif
+                                        </div>
                                         @if ($cat->description)
                                             <div class="text-xs text-slate-400 truncate max-w-sm mt-0.5">{{ $cat->description }}</div>
                                         @endif
@@ -132,7 +150,7 @@
                                             
                                             <!-- Edit Button (triggers SweetAlert2 popup) -->
                                             <button type="button" 
-                                                    onclick="openEditCategoryModal({{ $cat->id }}, '{{ addslashes($cat->name) }}', '{{ addslashes($cat->description ?? '') }}')"
+                                                    onclick="openEditCategoryModal({{ $cat->id }}, @js($cat->name), @js($cat->description ?? ''), {{ $cat->track_expiry ? 'true' : 'false' }})"
                                                     class="p-2 rounded-xl text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition" 
                                                     title="Edit Kategori">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -182,13 +200,14 @@
     @method('PUT')
     <input type="hidden" name="name" id="edit-cat-name-input">
     <input type="hidden" name="description" id="edit-cat-desc-input">
+    <input type="hidden" name="track_expiry" id="edit-cat-expiry-input">
 </form>
 
 @push('scripts')
 <script>
-    function openEditCategoryModal(id, currentName, currentDesc) {
+    function openEditCategoryModal(id, currentName, currentDesc, trackExpiry) {
         Swal.fire({
-            title: 'Edit Nama Kategori',
+            title: 'Edit Kategori',
             html: `
                 <div class="text-left space-y-3.5 pt-2">
                     <div>
@@ -199,6 +218,10 @@
                         <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Deskripsi Kategori (Opsional)</label>
                         <textarea id="swal-input-desc" class="swal2-textarea !m-0 !w-full !rounded-2xl text-sm" rows="3" placeholder="Keterangan singkat...">${currentDesc}</textarea>
                     </div>
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer pt-1">
+                        <input type="checkbox" id="swal-input-expiry" ${trackExpiry ? 'checked' : ''} class="w-4 h-4 rounded text-indigo-600">
+                        <span>Lacak Batch & Kedaluwarsa</span>
+                    </label>
                 </div>
             `,
             showCancelButton: true,
@@ -215,11 +238,12 @@
             preConfirm: () => {
                 const name = document.getElementById('swal-input-name').value.trim();
                 const desc = document.getElementById('swal-input-desc').value.trim();
+                const expiry = document.getElementById('swal-input-expiry').checked ? '1' : '0';
                 if (!name) {
                     Swal.showValidationMessage('Nama kategori tidak boleh kosong!');
                     return false;
                 }
-                return { name: name, description: desc };
+                return { name: name, description: desc, expiry: expiry };
             }
         }).then((result) => {
             if (result.isConfirmed) {
@@ -227,6 +251,7 @@
                 form.action = `/categories/${id}`;
                 document.getElementById('edit-cat-name-input').value = result.value.name;
                 document.getElementById('edit-cat-desc-input').value = result.value.description;
+                document.getElementById('edit-cat-expiry-input').value = result.value.expiry;
                 form.submit();
             }
         });
