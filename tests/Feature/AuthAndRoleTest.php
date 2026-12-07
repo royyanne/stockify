@@ -29,7 +29,7 @@ test('login page hides demo credentials in production environment', function () 
     $response->assertDontSee('staff@stockify.com');
 });
 
-test('admin can login with valid credentials and is redirected to dashboard', function () {
+test('admin can login with valid credentials and is redirected to admin dashboard', function () {
     $admin = User::factory()->admin()->create([
         'email' => 'admin_test@stockify.com',
         'password' => bcrypt('password'),
@@ -40,11 +40,11 @@ test('admin can login with valid credentials and is redirected to dashboard', fu
         'password' => 'password',
     ]);
 
-    $response->assertRedirect(route('dashboard'));
+    $response->assertRedirect(route('admin.dashboard'));
     $this->assertAuthenticatedAs($admin);
 });
 
-test('staff can login with valid credentials and is redirected to dashboard', function () {
+test('staff can login with valid credentials and is redirected to staff dashboard', function () {
     $staff = User::factory()->staff()->create([
         'email' => 'staff_test@stockify.com',
         'password' => bcrypt('password'),
@@ -55,11 +55,11 @@ test('staff can login with valid credentials and is redirected to dashboard', fu
         'password' => 'password',
     ]);
 
-    $response->assertRedirect(route('dashboard'));
+    $response->assertRedirect(route('staff.dashboard'));
     $this->assertAuthenticatedAs($staff);
 });
 
-test('staff logging in after visiting admin url is redirected to dashboard instead of intended admin url', function () {
+test('staff logging in after visiting admin url is redirected to staff dashboard instead of intended admin url', function () {
     $staff = User::factory()->staff()->create([
         'email' => 'staff_intended@stockify.com',
         'password' => bcrypt('password'),
@@ -73,8 +73,31 @@ test('staff logging in after visiting admin url is redirected to dashboard inste
         'password' => 'password',
     ]);
 
-    $response->assertRedirect(route('dashboard'));
+    $response->assertRedirect(route('staff.dashboard'));
     $this->assertAuthenticatedAs($staff);
+});
+
+test('admin cannot access staff dashboard and staff cannot access admin dashboard', function () {
+    $admin = User::factory()->admin()->create();
+    $staff = User::factory()->staff()->create();
+
+    $this->actingAs($admin)->get(route('admin.dashboard'))
+        ->assertStatus(200)
+        ->assertSee('Dashboard Eksekutif')
+        ->assertSee('Manajemen User')
+        ->assertSee('Grafik Perkembangan Inventaris');
+
+    $this->actingAs($admin)->get(route('staff.dashboard'))
+        ->assertStatus(403);
+
+    $this->actingAs($staff)->get(route('staff.dashboard'))
+        ->assertStatus(200)
+        ->assertSee('Mode Operasional Gudang')
+        ->assertSee('Lihat Inventaris')
+        ->assertDontSee('Manajemen User');
+
+    $this->actingAs($staff)->get(route('admin.dashboard'))
+        ->assertStatus(403);
 });
 
 test('custom 403 error page displays back to dashboard button', function () {

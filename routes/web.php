@@ -27,8 +27,14 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Dashboard
+    // Dashboard (Role-aware entry & dedicated role-locked dashboards)
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/admin/dashboard', DashboardController::class)
+        ->middleware('role:admin')
+        ->name('admin.dashboard');
+    Route::get('/staff/dashboard', DashboardController::class)
+        ->middleware('role:staff')
+        ->name('staff.dashboard');
     Route::get('/dashboard/quick-search', [DashboardController::class, 'quickSearch'])->name('dashboard.quick-search');
 
     // Items Inventory

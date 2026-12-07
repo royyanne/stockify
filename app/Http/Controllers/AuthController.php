@@ -22,7 +22,7 @@ class AuthController extends Controller
     public function showLoginForm(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            return redirect()->route(Auth::user()->isAdmin() ? 'admin.dashboard' : 'staff.dashboard');
         }
 
         return view('auth.login');
@@ -60,8 +60,9 @@ class AuthController extends Controller
             $request->session()->forget('url.intended');
 
             $user = Auth::user();
+            $targetRoute = $user->isAdmin() ? 'admin.dashboard' : 'staff.dashboard';
 
-            return redirect()->route('dashboard')
+            return redirect()->route($targetRoute)
                 ->with('success', "Selamat datang kembali, {$user->name}!");
         }
 

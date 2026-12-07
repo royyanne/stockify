@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemBatch;
+use App\Models\RestockOrder;
+use App\Models\StockOpname;
 use App\Models\StockTransaction;
+use App\Models\Supplier;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,10 +40,14 @@ class DashboardController extends Controller
         $totalCategoriesCount = Category::count();
 
         // Calculate total inventory value using database aggregate
-        $totalInventoryValue = (float) Item::select(DB::raw('SUM(stock * price) as total'))->value('total') ?? 0;
+        $totalInventoryValue = $user->isAdmin()
+            ? ((float) Item::select(DB::raw('SUM(stock * price) as total'))->value('total') ?? 0)
+            : 0.0;
 
         $lowStockCount = Item::where('stock', '>', 0)->whereRaw('stock <= COALESCE(min_stock, 5)')->count();
         $outOfStockCount = Item::where('stock', '<=', 0)->count();
+        $criticalStockCount = $lowStockCount + $outOfStockCount;
+        $inStockCount = Item::whereRaw('stock > COALESCE(min_stock, 5)')->count();
 
         // Recent items added
         $recentItems = Item::with('category')
@@ -58,23 +67,42 @@ class DashboardController extends Controller
             ->withSum('items', 'stock')
             ->get();
 
-        // Recent Stock Transactions
+        // Recent Stock Transactions (All users for Admin, personal activity for Staff)
         $txQuery = StockTransaction::with(['item', 'user'])->latest('id');
         if (! $user->isAdmin()) {
             $txQuery->where('user_id', $user->id);
         }
-        $recentTransactions = $txQuery->take(5)->get();
+        $recentTransactions = $txQuery->take(8)->get();
 
-        // Admin Analytics: 7-Day Stock Movement Chart & Top 5 Outgoing Items
+        // Admin Analytics & System Overview
+        $totalSuppliersCount = 0;
+        $totalUsersCount = 0;
+        $totalTransactionsCount = 0;
+        $pendingOpnamesCount = 0;
+        $activeRestocksCount = 0;
+        $recentAuditLogs = collect();
         $chartLabels = [];
         $chartInData = [];
         $chartOutData = [];
+        $inventoryGrowthData = [];
         $topOutgoingItems = collect();
         $fastMovingItems = collect();
         $slowMovingItems = collect();
         $deadStockItems = collect();
 
+        // Staff Operational Metrics
+        $staffTransactionsCount = 0;
+        $staffInTodayCount = 0;
+        $staffOutTodayCount = 0;
+
         if ($user->isAdmin()) {
+            $totalSuppliersCount = Supplier::count();
+            $totalUsersCount = User::count();
+            $totalTransactionsCount = StockTransaction::count();
+            $pendingOpnamesCount = StockOpname::where('status', 'pending')->count();
+            $activeRestocksCount = RestockOrder::whereIn('status', ['draft', 'ordered', 'partial'])->count();
+            $recentAuditLogs = AuditLog::with('user')->latest('id')->take(5)->get();
+
             $startDate = now()->subDays(6)->startOfDay();
             $dailyMovements = StockTransaction::select(
                 DB::raw('DATE(created_at) as tx_date'),
@@ -86,15 +114,28 @@ class DashboardController extends Controller
                 ->get()
                 ->groupBy('tx_date');
 
+            $dailyNetChanges = [];
             for ($i = 6; $i >= 0; $i--) {
                 $date = now()->subDays($i);
                 $dateKey = $date->format('Y-m-d');
                 $chartLabels[] = $date->translatedFormat('d M');
 
                 $dayRecords = $dailyMovements->get($dateKey, collect());
-                $chartInData[] = (int) ($dayRecords->firstWhere('type', 'in')?->total_qty ?? 0);
-                $chartOutData[] = (int) ($dayRecords->firstWhere('type', 'out')?->total_qty ?? 0);
+                $inQty = (int) ($dayRecords->firstWhere('type', 'in')?->total_qty ?? 0);
+                $outQty = (int) ($dayRecords->firstWhere('type', 'out')?->total_qty ?? 0);
+                $chartInData[] = $inQty;
+                $chartOutData[] = $outQty;
+                $dailyNetChanges[] = $inQty - $outQty;
             }
+
+            // Reconstruct running inventory level across the last 7 days
+            $runningStock = $totalStockCount;
+            $reversedGrowth = [];
+            for ($i = count($dailyNetChanges) - 1; $i >= 0; $i--) {
+                $reversedGrowth[] = max(0, $runningStock);
+                $runningStock -= $dailyNetChanges[$i];
+            }
+            $inventoryGrowthData = array_reverse($reversedGrowth);
 
             $topOutgoingItems = StockTransaction::with('item.category')
                 ->select(
@@ -133,6 +174,16 @@ class DashboardController extends Controller
                 ->sortByDesc('stock')
                 ->take(5)
                 ->values();
+        } else {
+            $staffTransactionsCount = StockTransaction::where('user_id', $user->id)->count();
+            $staffInTodayCount = (int) StockTransaction::where('user_id', $user->id)
+                ->where('type', 'in')
+                ->whereDate('created_at', today())
+                ->sum('quantity');
+            $staffOutTodayCount = (int) StockTransaction::where('user_id', $user->id)
+                ->where('type', 'out')
+                ->whereDate('created_at', today())
+                ->sum('quantity');
         }
 
         // Expiring soon / expired batches (within 30 days)
@@ -144,13 +195,21 @@ class DashboardController extends Controller
             ->take(8)
             ->get();
 
-        return view('dashboard', [
+        return view($user->isAdmin() ? 'dashboard.admin' : 'dashboard.staff', [
             'totalItemsCount' => $totalItemsCount,
             'totalStockCount' => $totalStockCount,
             'totalCategoriesCount' => $totalCategoriesCount,
+            'totalSuppliersCount' => $totalSuppliersCount,
+            'totalUsersCount' => $totalUsersCount,
+            'totalTransactionsCount' => $totalTransactionsCount,
             'totalInventoryValue' => $totalInventoryValue,
             'lowStockCount' => $lowStockCount,
             'outOfStockCount' => $outOfStockCount,
+            'criticalStockCount' => $criticalStockCount,
+            'inStockCount' => $inStockCount,
+            'pendingOpnamesCount' => $pendingOpnamesCount,
+            'activeRestocksCount' => $activeRestocksCount,
+            'recentAuditLogs' => $recentAuditLogs,
             'recentItems' => $recentItems,
             'lowStockItems' => $lowStockItems,
             'categoryBreakdown' => $categoryBreakdown,
@@ -158,6 +217,7 @@ class DashboardController extends Controller
             'chartLabels' => $chartLabels,
             'chartInData' => $chartInData,
             'chartOutData' => $chartOutData,
+            'inventoryGrowthData' => $inventoryGrowthData,
             'topOutgoingItems' => $topOutgoingItems,
             'fastMovingItems' => $fastMovingItems,
             'slowMovingItems' => $slowMovingItems,
@@ -168,6 +228,9 @@ class DashboardController extends Controller
             'selectedCategoryId' => $selectedCategoryId,
             'selectedStatus' => $selectedStatus,
             'expiringBatches' => $expiringBatches,
+            'staffTransactionsCount' => $staffTransactionsCount,
+            'staffInTodayCount' => $staffInTodayCount,
+            'staffOutTodayCount' => $staffOutTodayCount,
             'user' => $user,
         ]);
     }
