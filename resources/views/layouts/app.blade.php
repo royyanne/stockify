@@ -58,7 +58,7 @@
     </div>
 
     <!-- Main Navigation Bar (Glassmorphic) -->
-    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/80 shadow-xs transition-all">
+    <header class="sticky top-0 z-40 w-full bg-white/80 backdrop-blur-xl border-b border-slate-200/80 shadow-xs transition-all">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between gap-3 h-18">
                 
@@ -89,7 +89,7 @@
                 </div>
 
                 <!-- Desktop Navigation Links -->
-                <nav class="hidden xl:flex items-center p-1 rounded-xl bg-slate-100/80 border border-slate-200/70 gap-0.5 shrink-0">
+                <nav class="hidden xl:flex items-center p-1 rounded-xl bg-slate-100/80 border border-slate-200/70 gap-0.5 min-w-0">
                     
                     <!-- 1. Dashboard (All) -->
                     <a href="{{ route('dashboard') }}" 
@@ -106,7 +106,7 @@
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('items.*') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                         </svg>
-                        Data Inventaris
+                        Inventaris
                     </a>
 
                     <!-- 3. Riwayat Stok (All) -->
@@ -115,7 +115,7 @@
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('transactions.*') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                         </svg>
-                        Riwayat Stok
+                        Riwayat
                     </a>
 
                     <!-- 4. Stock Opname / Approval Opname -->
@@ -124,7 +124,7 @@
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('opnames.*') ? 'text-indigo-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                         </svg>
-                        <span>{{ (auth()->check() && auth()->user()->isAdmin()) ? 'Approval Opname' : 'Stock Opname' }}</span>
+                        <span>Opname</span>
                         @if (auth()->check() && auth()->user()->isAdmin())
                             <livewire:pending-opname-badge />
                         @endif
@@ -188,7 +188,7 @@
                         <svg class="w-4 h-4 shrink-0 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                         </svg>
-                        <span>+ Transaksi Stok</span>
+                        <span>+ Transaksi</span>
                     </a>
 
                     <!-- User Identity Badge & Logout -->
