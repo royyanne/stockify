@@ -53,11 +53,14 @@ test('livewire pending opname badge displays count for admin and hides for staff
 
     Livewire::actingAs($admin)
         ->test(PendingOpnameBadge::class)
+        ->assertViewHas('pendingCount', 2)
+        ->assertSeeHtml('bg-rose-500')
         ->assertSee('2');
 
     Livewire::actingAs($staff)
         ->test(PendingOpnameBadge::class)
-        ->assertDontSee('2');
+        ->assertViewHas('pendingCount', 0)
+        ->assertDontSeeHtml('bg-rose-500');
 });
 
 test('livewire quick stock transaction modal validates and mutates stock atomically', function () {
