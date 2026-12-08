@@ -39,13 +39,13 @@
     </div>
 
     <!-- Critical Items with Automatic Restock Recommendations -->
-    <div class="bg-white rounded-3xl border border-amber-200/80 shadow-xs overflow-hidden">
-        <div class="p-6 border-b border-amber-100 bg-amber-50/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="bg-zinc-900/90 rounded-2xl border border-amber-500/30 shadow-lg shadow-black/20 overflow-hidden">
+        <div class="p-6 border-b border-zinc-800 bg-zinc-950/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h2 class="text-base font-extrabold text-slate-900">Rekomendasi Restok Otomatis (Stok Kritis)</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Barang dengan stok &le; batas minimum beserta kalkulasi saran jumlah pemesanan</p>
+                <h2 class="text-base font-extrabold text-white">Rekomendasi Restok Otomatis (Stok Kritis)</h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Barang dengan stok &le; batas minimum beserta kalkulasi saran jumlah pemesanan</p>
             </div>
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 self-start sm:self-auto">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 self-start sm:self-auto">
                 {{ $criticalItems->count() }} Item Perlu Restok
             </span>
         </div>
@@ -80,19 +80,19 @@
                                     </span>
                                 @else
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-black bg-amber-50 text-amber-700 border border-amber-200">
-                                        {{ $cItem->stock }} Unit
+                                        {{ $cItem->stock }} {{ $cItem->unitLabel() }}
                                     </span>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-center text-xs font-bold text-slate-500">
-                                {{ $cItem->min_stock ?? 5 }} Unit
+                                {{ $cItem->min_stock ?? 5 }} {{ $cItem->unitLabel() }}
                             </td>
                             <td class="py-3.5 px-4 text-center text-xs font-bold text-slate-600">
-                                {{ (int) ($cItem->outgoing_30d ?? 0) }} Unit
+                                {{ (int) ($cItem->outgoing_30d ?? 0) }} {{ $cItem->unitLabel() }}
                             </td>
                             <td class="py-3.5 px-4 text-center">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-black bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                    +{{ $cItem->suggested_qty }} Unit
+                                    +{{ $cItem->suggested_qty }} {{ $cItem->unitLabel() }}
                                 </span>
                             </td>
                             <td class="py-3.5 px-5 text-center whitespace-nowrap">
@@ -170,7 +170,7 @@
                                     <option value="">-- Pilih Barang --</option>
                                     @foreach ($allItems as $item)
                                         <option value="{{ $item->id }}">
-                                            [{{ $item->sku }}] {{ $item->name }} (Stok: {{ $item->stock }})
+                                            [{{ $item->sku }}] {{ $item->name }} (Stok: {{ $item->stock }} {{ $item->unitLabel() }})
                                         </option>
                                     @endforeach
                                 </select>
@@ -227,7 +227,7 @@
                     </div>
 
                     <button type="submit"
-                            class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-600 hover:brightness-110 active:scale-95 shadow-lg shadow-indigo-600/25 transition-all">
+                            class="btn-shimmer w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-zinc-950 bg-orange-500 hover:bg-orange-600 active:scale-[0.98] shadow-lg shadow-orange-500/20 transition-all cursor-pointer">
                         Simpan Order Pengadaan
                     </button>
                 </form>

@@ -54,7 +54,7 @@ test('items index page renders and displays items in table with rupiah format', 
     $response->assertSee('Data Barang Inventaris');
     $response->assertSee('Kertas HVS A4 80 GSM');
     $response->assertSee('Alat Tulis Kantor (ATK)');
-    $response->assertSee('50 Unit');
+    $response->assertSee('50 pcs');
     $response->assertSee('Rp 55.000');
     $response->assertSee('Rp 2.750.000'); // total value
 });
@@ -257,7 +257,7 @@ test('destroy item deletes item from database and redirects with success message
     $response->assertRedirect(route('items.index'));
     $response->assertSessionHas('success');
 
-    $this->assertDatabaseMissing('items', [
+    $this->assertSoftDeleted('items', [
         'id' => $item->id,
     ]);
 });

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreStockOpnameRequest;
 use App\Models\Item;
 use App\Models\StockOpname;
 use App\Models\StockTransaction;
+use App\Services\StockMutationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -61,13 +62,13 @@ class StockOpnameController extends Controller
     /**
      * Store a new stock opname submission (or direct stock adjustment for Admin).
      */
-    public function store(StoreStockOpnameRequest $request): RedirectResponse
+    public function store(StoreStockOpnameRequest $request, StockMutationService $stockMutationService): RedirectResponse
     {
         $validated = $request->validated();
         $user = Auth::user();
 
         if ($user->isAdmin() && $request->boolean('apply_adjustment')) {
-            $result = DB::transaction(function () use ($validated, $user): array {
+            $result = DB::transaction(function () use ($validated, $user, $stockMutationService): array {
                 $item = Item::lockForUpdate()->findOrFail($validated['item_id']);
                 $systemStock = (int) $item->stock;
                 $physicalStock = (int) $validated['physical_stock'];
@@ -75,6 +76,8 @@ class StockOpnameController extends Controller
 
                 $item->stock = $physicalStock;
                 $item->save();
+
+                $stockMutationService->syncBatchesForAdjustment($item, $difference);
 
                 $opname = StockOpname::create([
                     'item_id' => $item->id,
@@ -132,9 +135,9 @@ class StockOpnameController extends Controller
     /**
      * Approve a pending stock opname (Admin only) and adjust item stock & audit trail.
      */
-    public function approve(StockOpname $opname): RedirectResponse
+    public function approve(StockOpname $opname, StockMutationService $stockMutationService): RedirectResponse
     {
-        $result = DB::transaction(function () use ($opname): array {
+        $result = DB::transaction(function () use ($opname, $stockMutationService): array {
             $lockedOpname = StockOpname::lockForUpdate()->findOrFail($opname->id);
 
             if ($lockedOpname->status !== 'pending') {
@@ -148,6 +151,8 @@ class StockOpnameController extends Controller
 
             $item->stock = $newStock;
             $item->save();
+
+            $stockMutationService->syncBatchesForAdjustment($item, $actualDiff);
 
             $lockedOpname->update([
                 'status' => 'approved',

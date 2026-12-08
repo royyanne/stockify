@@ -4,6 +4,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ItemBatchController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RestockOrderController;
@@ -57,6 +58,7 @@ Route::middleware('auth')->group(function () {
     // Read Item Listing and Details (Accessible to Admin & Staff)
     Route::get('/items', [ItemController::class, 'index'])->name('items.index');
     Route::get('/items/{item}', [ItemController::class, 'show'])->name('items.show');
+    Route::post('/batches/{batch}/write-off', [ItemBatchController::class, 'writeOff'])->name('batches.write-off');
 
     // Stock Transactions (Admin & Staff)
     Route::prefix('transactions')->name('transactions.')->group(function () {

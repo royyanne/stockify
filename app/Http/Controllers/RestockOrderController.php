@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Item;
 use App\Models\RestockOrder;
 use App\Models\RestockOrderItem;
-use App\Models\StockTransaction;
 use App\Models\Supplier;
+use App\Services\StockMutationService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -104,34 +105,7 @@ class RestockOrderController extends Controller
         $status = $validated['status'] ?? 'draft';
         $supplier = ! empty($validated['supplier_id']) ? Supplier::find($validated['supplier_id']) : null;
 
-        $order = DB::transaction(function () use ($validated, $status, $supplier, $lineItems): RestockOrder {
-            $nextNumber = (RestockOrder::max('id') ?? 0) + 1;
-            $orderNumber = 'PO-'.now()->format('Ymd').'-'.str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
-
-            $order = RestockOrder::create([
-                'order_number' => $orderNumber,
-                'user_id' => Auth::id(),
-                'supplier_id' => $supplier?->id,
-                'supplier_name' => $supplier?->name ?? ($validated['supplier_name'] ?? null),
-                'status' => $status,
-                'notes' => $validated['notes'] ?? null,
-                'ordered_at' => $status === 'ordered' ? now() : null,
-            ]);
-
-            foreach ($lineItems as $line) {
-                $item = Item::findOrFail($line['item_id']);
-
-                RestockOrderItem::create([
-                    'restock_order_id' => $order->id,
-                    'item_id' => $item->id,
-                    'ordered_qty' => (int) $line['ordered_qty'],
-                    'received_qty' => 0,
-                    'unit_cost' => $item->price,
-                ]);
-            }
-
-            return $order;
-        });
+        $order = $this->createOrderWithUniqueNumber($validated, $status, $supplier, $lineItems);
 
         return redirect()->route('restocks.show', $order)
             ->with('success', "Order Pengadaan {$order->order_number} berhasil dibuat dengan status {$order->statusLabel()}.");
@@ -171,20 +145,25 @@ class RestockOrderController extends Controller
     /**
      * Receive stock incrementally (partial or full) and update inventory atomically.
      */
-    public function receive(Request $request, RestockOrder $restock): RedirectResponse
+    public function receive(Request $request, RestockOrder $restock, StockMutationService $stockMutationService): RedirectResponse
     {
         $request->validate([
             'receive_qty' => ['required', 'array'],
             'receive_qty.*' => ['nullable', 'integer', 'min:0'],
+            'batch_number' => ['nullable', 'array'],
+            'batch_number.*' => ['nullable', 'string', 'max:100'],
+            'expired_at' => ['nullable', 'array'],
+            'expired_at.*' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
             'receive_qty.required' => 'Data jumlah penerimaan barang wajib diisi.',
             'receive_qty.*.integer' => 'Jumlah penerimaan harus berupa angka bulat.',
             'receive_qty.*.min' => 'Jumlah penerimaan tidak boleh negatif.',
+            'expired_at.*.date' => 'Format tanggal kedaluwarsa tidak valid.',
         ]);
 
         try {
-            $result = DB::transaction(function () use ($request, $restock): array {
+            $result = DB::transaction(function () use ($request, $restock, $stockMutationService): array {
                 $order = RestockOrder::with('items')->lockForUpdate()->findOrFail($restock->id);
 
                 if (! in_array($order->status, ['ordered', 'partial'], true)) {
@@ -192,6 +171,8 @@ class RestockOrderController extends Controller
                 }
 
                 $receiveInputs = $request->input('receive_qty', []);
+                $batchInputs = $request->input('batch_number', []);
+                $expiryInputs = $request->input('expired_at', []);
                 $totalReceivedNow = 0;
 
                 foreach ($order->items as $orderItem) {
@@ -212,19 +193,18 @@ class RestockOrderController extends Controller
                     $lockedOrderItem->received_qty += $qty;
                     $lockedOrderItem->save();
 
-                    $item->stock += $qty;
-                    $item->save();
-
                     $noteSuffix = $request->filled('notes') ? ": {$request->input('notes')}" : '';
-                    StockTransaction::create([
-                        'item_id' => $item->id,
-                        'user_id' => Auth::id(),
-                        'supplier_id' => $order->supplier_id,
-                        'type' => 'in',
-                        'quantity' => $qty,
-                        'reason_code' => 'restock',
-                        'notes' => "Penerimaan Pengadaan {$order->order_number}{$noteSuffix}",
-                    ]);
+                    $stockMutationService->mutate(
+                        itemId: $item->id,
+                        type: 'in',
+                        quantity: $qty,
+                        userId: (int) Auth::id(),
+                        supplierId: $order->supplier_id,
+                        reasonCode: 'restock',
+                        notes: "Penerimaan Pengadaan {$order->order_number}{$noteSuffix}",
+                        batchNumber: $batchInputs[$orderItem->id] ?? null,
+                        expiredAt: $expiryInputs[$orderItem->id] ?? null,
+                    );
 
                     $totalReceivedNow += $qty;
                 }
@@ -272,5 +252,68 @@ class RestockOrderController extends Controller
 
         return redirect()->route('restocks.show', $restock)
             ->with('success', "Order {$restock->order_number} telah dibatalkan.");
+    }
+
+    /**
+     * Generate a race-safe sequential PO order number and persist order items atomically.
+     *
+     * @param  array<string, mixed>  $validated
+     * @param  array<int, array{item_id: int|string, ordered_qty: int|string}>  $lineItems
+     */
+    private function createOrderWithUniqueNumber(
+        array $validated,
+        string $status,
+        ?Supplier $supplier,
+        array $lineItems,
+    ): RestockOrder {
+        $datePrefix = 'PO-'.now()->format('Ymd').'-';
+
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            try {
+                return DB::transaction(function () use ($datePrefix, $validated, $status, $supplier, $lineItems): RestockOrder {
+                    $latestOrder = RestockOrder::where('order_number', 'like', "{$datePrefix}%")
+                        ->lockForUpdate()
+                        ->orderByDesc('order_number')
+                        ->first();
+
+                    $nextSeq = 1;
+                    if ($latestOrder && preg_match('/-(\d+)$/', $latestOrder->order_number, $matches) === 1) {
+                        $nextSeq = ((int) $matches[1]) + 1;
+                    }
+
+                    $orderNumber = $datePrefix.str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
+
+                    $order = RestockOrder::create([
+                        'order_number' => $orderNumber,
+                        'user_id' => Auth::id(),
+                        'supplier_id' => $supplier?->id,
+                        'supplier_name' => $supplier?->name ?? ($validated['supplier_name'] ?? null),
+                        'status' => $status,
+                        'notes' => $validated['notes'] ?? null,
+                        'ordered_at' => $status === 'ordered' ? now() : null,
+                    ]);
+
+                    foreach ($lineItems as $line) {
+                        $item = Item::findOrFail($line['item_id']);
+
+                        RestockOrderItem::create([
+                            'restock_order_id' => $order->id,
+                            'item_id' => $item->id,
+                            'ordered_qty' => (int) $line['ordered_qty'],
+                            'received_qty' => 0,
+                            'unit_cost' => $item->price,
+                        ]);
+                    }
+
+                    return $order;
+                });
+            } catch (QueryException $e) {
+                if ($attempt === 5) {
+                    throw $e;
+                }
+            }
+        }
+
+        throw new \RuntimeException('Gagal membuat nomor PO unik.');
     }
 }

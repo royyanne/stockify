@@ -9,12 +9,27 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
 class Item extends Model
 {
     /** @use HasFactory<ItemFactory> */
-    use HasFactory;
+    use HasFactory, SoftDeletes;
+
+    /**
+     * Standard units of measure for inventory items.
+     *
+     * @var array<string, string>
+     */
+    public const UNITS = [
+        'pcs' => 'pcs',
+        'box' => 'box',
+        'pack' => 'pack',
+        'kg' => 'kg',
+        'liter' => 'liter',
+        'unit' => 'unit',
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -27,6 +42,7 @@ class Item extends Model
         'name',
         'stock',
         'min_stock',
+        'unit',
         'storage_location',
         'price',
         'description',
@@ -215,6 +231,14 @@ class Item extends Model
             'in_stock' => $query->whereRaw('stock > COALESCE(min_stock, 5)'),
             default => $query,
         };
+    }
+
+    /**
+     * Get the display unit of measure with safe fallback.
+     */
+    public function unitLabel(): string
+    {
+        return filled($this->unit) ? $this->unit : 'pcs';
     }
 
     /**

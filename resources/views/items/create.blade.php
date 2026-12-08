@@ -132,8 +132,8 @@
                 </div>
             </div>
 
-            <!-- Grid 2 Kolom: Stok Awal & Harga Satuan -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <!-- Grid 3 Kolom: Stok Awal, Satuan & Harga Satuan -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 
                 <!-- 3. Stok Awal -->
                 <div>
@@ -150,8 +150,8 @@
                                required 
                                placeholder="0" 
                                class="w-full px-4 py-3 pr-16 rounded-2xl border {{ $errors->has('stock') ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200 bg-slate-50/70' }} text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-500/15 transition-all">
-                        <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-xs font-bold text-slate-400">
-                            Unit
+                        <div id="stock-unit-suffix" class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-xs font-bold text-slate-400">
+                            {{ old('unit', 'pcs') }}
                         </div>
                     </div>
                     @error('stock')
@@ -161,6 +161,26 @@
                         </p>
                     @enderror
                     <p class="mt-1.5 text-xs text-slate-400">Minimal 0 (tidak boleh negatif).</p>
+                </div>
+
+                <!-- 3b. Satuan Barang -->
+                <div>
+                    <label for="unit" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                        Satuan Barang <span class="text-rose-500">*</span>
+                    </label>
+                    <select name="unit"
+                            id="unit"
+                            class="w-full px-4 py-3 rounded-2xl border {{ $errors->has('unit') ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200 bg-slate-50/70' }} text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-500/15 transition-all">
+                        @foreach (\App\Models\Item::UNITS as $unitKey => $unitLabel)
+                            <option value="{{ $unitKey }}" {{ old('unit', 'pcs') === $unitKey ? 'selected' : '' }}>
+                                {{ strtoupper($unitLabel) }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('unit')
+                        <p class="mt-2 text-xs font-bold text-rose-600">{{ $message }}</p>
+                    @enderror
+                    <p class="mt-1.5 text-xs text-slate-400">Satuan hitung stok barang.</p>
                 </div>
 
                 <!-- 4. Harga Satuan -->
@@ -270,7 +290,15 @@
 <script>
     const stockInput = document.getElementById('stock');
     const priceInput = document.getElementById('price');
+    const unitSelect = document.getElementById('unit');
+    const stockUnitSuffix = document.getElementById('stock-unit-suffix');
     const previewTotal = document.getElementById('preview-total-value');
+
+    if (unitSelect && stockUnitSuffix) {
+        unitSelect.addEventListener('change', () => {
+            stockUnitSuffix.textContent = unitSelect.value || 'pcs';
+        });
+    }
 
     function calculateTotal() {
         const stock = parseFloat(stockInput.value) || 0;

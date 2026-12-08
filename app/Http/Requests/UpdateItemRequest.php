@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Item;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateItemRequest extends FormRequest
 {
@@ -28,6 +30,7 @@ class UpdateItemRequest extends FormRequest
             'supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
             'stock' => ['required', 'integer', 'min:0'],
             'min_stock' => ['nullable', 'integer', 'min:0'],
+            'unit' => ['nullable', 'string', Rule::in(array_keys(Item::UNITS))],
             'storage_location' => ['nullable', 'string', 'max:100'],
             'price' => ['required', 'numeric', 'min:0'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -46,6 +49,7 @@ class UpdateItemRequest extends FormRequest
             'name' => 'nama barang',
             'category_id' => 'kategori',
             'stock' => 'stok barang',
+            'unit' => 'satuan barang',
             'price' => 'harga barang',
             'description' => 'deskripsi / keterangan',
         ];

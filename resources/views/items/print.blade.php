@@ -90,7 +90,9 @@
     <div class="summary-box">
         <div><strong>Total SKU:</strong> {{ $items->count() }} Produk</div>
         <div><strong>Total Stok Fisik:</strong> {{ number_format($totalStock, 0, ',', '.') }} Unit</div>
-        <div><strong>Total Valuasi Aset:</strong> Rp {{ number_format($totalValue, 0, ',', '.') }}</div>
+        @if (auth()->user()->isAdmin())
+            <div><strong>Total Valuasi Aset:</strong> Rp {{ number_format($totalValue, 0, ',', '.') }}</div>
+        @endif
     </div>
 
     <table>
@@ -103,19 +105,21 @@
                 <th class="text-center">Stok</th>
                 <th class="text-center">Min. Stok</th>
                 <th class="text-center">Status</th>
-                <th class="text-right">Harga Satuan</th>
-                <th class="text-right">Total Valuasi</th>
+                @if (auth()->user()->isAdmin())
+                    <th class="text-right">Harga Satuan</th>
+                    <th class="text-right">Total Valuasi</th>
+                @endif
             </tr>
         </thead>
         <tbody>
             @forelse ($items as $idx => $item)
                 <tr>
                     <td class="text-center">{{ $idx + 1 }}</td>
-                    <td>#ITM-{{ str_pad($item->id, 4, '0', STR_PAD_LEFT) }}</td>
+                    <td>#{{ $item->sku }}</td>
                     <td><strong>{{ $item->name }}</strong></td>
                     <td>{{ $item->category?->name ?? '-' }}</td>
-                    <td class="text-center font-bold">{{ $item->stock }} Unit</td>
-                    <td class="text-center">{{ $item->min_stock ?? 5 }} Unit</td>
+                    <td class="text-center font-bold">{{ $item->stock }} {{ $item->unitLabel() }}</td>
+                    <td class="text-center">{{ $item->min_stock ?? 5 }} {{ $item->unitLabel() }}</td>
                     <td class="text-center">
                         @if ($item->stock <= 0)
                             <span class="badge-out">Habis</span>
@@ -125,12 +129,14 @@
                             <span class="badge-safe">Aman</span>
                         @endif
                     </td>
-                    <td class="text-right">{{ $item->formatted_price }}</td>
-                    <td class="text-right font-bold">{{ $item->formatted_total_value }}</td>
+                    @if (auth()->user()->isAdmin())
+                        <td class="text-right">{{ $item->formatted_price }}</td>
+                        <td class="text-right font-bold">{{ $item->formatted_total_value }}</td>
+                    @endif
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" class="text-center">Tidak ada data barang inventaris.</td>
+                    <td colspan="{{ auth()->user()->isAdmin() ? 9 : 7 }}" class="text-center">Tidak ada data barang inventaris.</td>
                 </tr>
             @endforelse
         </tbody>

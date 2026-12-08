@@ -101,6 +101,8 @@
                             <th class="py-3.5 px-4 text-center">Sudah Diterima</th>
                             <th class="py-3.5 px-4 text-center">Sisa</th>
                             @if (in_array($order->status, ['ordered', 'partial'], true))
+                                <th class="py-3.5 px-4 text-center">No. Batch (Opsional)</th>
+                                <th class="py-3.5 px-4 text-center">Kedaluwarsa (Opsional)</th>
                                 <th class="py-3.5 px-5 text-center">Terima Sekarang</th>
                             @endif
                         </tr>
@@ -113,18 +115,37 @@
                                         {{ $line->item->name }}
                                     </a>
                                     <span class="text-[11px] font-mono text-indigo-600">#{{ $line->item->sku }}</span>
-                                    <span class="text-xs text-slate-400 ml-1">&bull; Stok Gudang: {{ $line->item->stock }}</span>
+                                    <span class="text-xs text-slate-400 ml-1">&bull; Stok Gudang: {{ $line->item->stock }} {{ $line->item->unitLabel() }}</span>
                                 </td>
                                 <td class="py-4 px-4 text-center font-bold text-slate-800">
-                                    {{ $line->ordered_qty }} Unit
+                                    {{ $line->ordered_qty }} {{ $line->item->unitLabel() }}
                                 </td>
                                 <td class="py-4 px-4 text-center font-bold text-emerald-700">
-                                    {{ $line->received_qty }} Unit
+                                    {{ $line->received_qty }} {{ $line->item->unitLabel() }}
                                 </td>
                                 <td class="py-4 px-4 text-center font-black {{ $line->remainingQty() > 0 ? 'text-amber-600' : 'text-slate-400' }}">
-                                    {{ $line->remainingQty() }} Unit
+                                    {{ $line->remainingQty() }} {{ $line->item->unitLabel() }}
                                 </td>
                                 @if (in_array($order->status, ['ordered', 'partial'], true))
+                                    <td class="py-4 px-4 text-center">
+                                        @if ($line->remainingQty() > 0)
+                                            <input type="text"
+                                                   name="batch_number[{{ $line->id }}]"
+                                                   placeholder="LOT-..."
+                                                   class="w-28 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white">
+                                        @else
+                                            <span class="text-xs text-slate-300">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-4 px-4 text-center">
+                                        @if ($line->remainingQty() > 0)
+                                            <input type="date"
+                                                   name="expired_at[{{ $line->id }}]"
+                                                   class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white">
+                                        @else
+                                            <span class="text-xs text-slate-300">-</span>
+                                        @endif
+                                    </td>
                                     <td class="py-4 px-5 text-center">
                                         @if ($line->remainingQty() > 0)
                                             <input type="number"

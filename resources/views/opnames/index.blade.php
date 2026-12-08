@@ -22,9 +22,9 @@
                     </span>
                 @endif
             </div>
-            <p class="text-sm text-slate-500 mt-1">
+            <p class="text-sm text-zinc-400 mt-1">
                 @if (auth()->user()->isAdmin())
-                    Tinjau pengajuan selisih stok dari Staff atau lakukan penyesuaian stok langsung (*stock adjustment*) dengan jejak audit alasan mutasi.
+                    Tinjau pengajuan selisih stok dari Staff atau lakukan penyesuaian stok langsung (<em>stock adjustment</em>) dengan jejak audit alasan mutasi.
                 @else
                     Laporkan hasil perhitungan fisik barang di gudang beserta alasan selisihnya. Stok master akan diperbarui setelah disetujui Administrator.
                 @endif
@@ -129,37 +129,38 @@
                                         data-location="{{ $item->storage_location ?? 'Gudang Utama' }}"
                                         data-image="{{ $item->image_url ?? '' }}"
                                         data-stock="{{ $item->stock }}"
+                                        data-unit="{{ $item->unitLabel() }}"
                                         {{ (string) old('item_id') === (string) $item->id ? 'selected' : '' }}>
-                                    [{{ $item->sku }}] {{ $item->name }} (Sistem: {{ $item->stock }}){{ $item->storage_location ? ' — '.$item->storage_location : '' }}
+                                    [{{ $item->sku }}] {{ $item->name }} (Sistem: {{ $item->stock }} {{ $item->unitLabel() }}){{ $item->storage_location ? ' — '.$item->storage_location : '' }}
                                 </option>
                             @endforeach
                         </select>
                     </div>
 
                     <!-- Live Product & Stock Preview Box -->
-                    <div class="p-3.5 rounded-2xl bg-gradient-to-br from-slate-50 to-emerald-50/40 border border-slate-200/80 space-y-3">
+                    <div class="p-3.5 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-3">
                         <div class="flex items-center gap-3">
-                            <img id="opname-preview-img" src="" alt="Preview Barang" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-xs shrink-0">
-                            <div id="opname-preview-svg" class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-50 to-slate-100 border border-emerald-200/70 flex items-center justify-center text-teal-600 shrink-0">
+                            <img id="opname-preview-img" src="" alt="Preview Barang" class="hidden w-12 h-12 rounded-xl object-cover border border-zinc-700 shadow-xs shrink-0">
+                            <div id="opname-preview-svg" class="w-12 h-12 rounded-xl bg-zinc-900 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                             </div>
                             <div class="min-w-0 flex-1">
-                                <div id="opname-preview-name" class="text-xs font-extrabold text-slate-900 truncate">Pilih barang untuk preview</div>
+                                <div id="opname-preview-name" class="text-xs font-extrabold text-white truncate">Pilih barang untuk preview</div>
                                 <div class="flex items-center gap-2 mt-0.5">
-                                    <span id="opname-preview-sku" class="text-[11px] font-mono font-bold text-teal-700">#---</span>
-                                    <span class="text-slate-300">&bull;</span>
-                                    <span id="opname-preview-location" class="text-[11px] text-slate-500 truncate">Rak: -</span>
+                                    <span id="opname-preview-sku" class="text-[11px] font-mono font-bold text-orange-400">#---</span>
+                                    <span class="text-zinc-600">&bull;</span>
+                                    <span id="opname-preview-location" class="text-[11px] text-zinc-400 truncate">Rak: -</span>
                                 </div>
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2.5">
-                            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
-                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Stok Sistem</span>
-                                <span id="opname-system-stock" class="text-base font-black text-slate-800 tabular-nums">-</span>
+                            <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">Stok Sistem</span>
+                                <span id="opname-system-stock" class="text-base font-black text-white tabular-nums">-</span>
                             </div>
-                            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
-                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Selisih</span>
-                                <span id="opname-diff-preview" class="text-base font-black text-slate-500 tabular-nums font-mono">-</span>
+                            <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">Selisih</span>
+                                <span id="opname-diff-preview" class="text-base font-black text-zinc-400 tabular-nums font-mono">-</span>
                             </div>
                         </div>
                     </div>
@@ -199,18 +200,18 @@
                     </div>
 
                     @if (auth()->user()->isAdmin())
-                        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/80 cursor-pointer">
+                        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-orange-500/10 border border-orange-500/30 cursor-pointer">
                             <input type="checkbox" name="apply_adjustment" value="1" checked
-                                   class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+                                   class="mt-0.5 w-4 h-4 rounded bg-zinc-950 border-zinc-700 text-orange-500 focus:ring-orange-500">
                             <div class="text-xs">
-                                <span class="font-extrabold text-indigo-900 block">Terapkan Penyesuaian Stok Langsung</span>
-                                <span class="text-indigo-700/80 text-[11px]">Otomatis perbarui stok master & catat log ke Riwayat Stok.</span>
+                                <span class="font-extrabold text-white block">Terapkan Penyesuaian Stok Langsung</span>
+                                <span class="text-zinc-400 text-[11px]">Otomatis perbarui stok master &amp; catat log ke Riwayat Stok.</span>
                             </div>
                         </label>
                     @endif
 
                     <button type="submit"
-                            class="btn-shimmer w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-600 hover:brightness-110 active:scale-[0.98] shadow-lg shadow-indigo-600/25 transition-all">
+                            class="btn-shimmer w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-zinc-950 bg-orange-500 hover:bg-orange-600 active:scale-[0.98] shadow-lg shadow-orange-500/20 transition-all cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -274,10 +275,10 @@
                                         </div>
                                     </td>
                                     <td class="py-4 px-4 text-center font-bold text-slate-700">
-                                        {{ $opname->system_stock }}
+                                        {{ $opname->system_stock }} <span class="text-[10px] font-medium text-slate-400">{{ $opname->item?->unitLabel() ?? 'pcs' }}</span>
                                     </td>
                                     <td class="py-4 px-4 text-center font-black text-slate-900">
-                                        {{ $opname->physical_stock }}
+                                        {{ $opname->physical_stock }} <span class="text-[10px] font-medium text-slate-400">{{ $opname->item?->unitLabel() ?? 'pcs' }}</span>
                                     </td>
                                     <td class="py-4 px-4 text-center">
                                         @if ($opname->difference > 0)
@@ -416,7 +417,8 @@
             }
 
             const sysStock = parseInt(option.getAttribute('data-stock') || '0', 10);
-            sysEl.textContent = sysStock + ' Unit';
+            const unitLabel = option.getAttribute('data-unit') || 'pcs';
+            sysEl.textContent = sysStock + ' ' + unitLabel;
 
             const physVal = physicalInput.value;
             if (physVal === '') {

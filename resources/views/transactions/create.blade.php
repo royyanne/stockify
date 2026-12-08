@@ -72,10 +72,11 @@
                                     data-location="{{ $item->storage_location ?? 'Gudang Utama' }}"
                                     data-image="{{ $item->image_url ?? '' }}"
                                     data-stock="{{ $item->stock }}"
+                                    data-unit="{{ $item->unitLabel() }}"
                                     data-min-stock="{{ $item->min_stock ?? 5 }}"
                                     data-price="{{ (float) $item->price }}"
                                     {{ (string) old('item_id', $selectedItem?->id) === (string) $item->id ? 'selected' : '' }}>
-                                [{{ $item->sku }}] {{ $item->name }} (Stok: {{ $item->stock }} Unit) — {{ $item->category->name }}
+                                [{{ $item->sku }}] {{ $item->name }} (Stok: {{ $item->stock }} {{ $item->unitLabel() }}) — {{ $item->category->name }}
                             </option>
                         @endforeach
                     </select>
@@ -91,34 +92,34 @@
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <!-- Masuk (In) -->
-                        <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all has-checked:border-emerald-500 has-checked:bg-emerald-50/40 border-slate-200 hover:border-slate-300">
+                        <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all bg-zinc-950/60 border-zinc-800 hover:border-zinc-700 has-checked:border-emerald-500 has-checked:bg-emerald-500/10">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                                    <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-sm">
                                         &darr;
                                     </span>
                                     <div>
-                                        <span class="text-sm font-extrabold text-slate-900 block">Stok Masuk (+)</span>
-                                        <span class="text-[11px] text-slate-500">Penerimaan dari supplier / restok</span>
+                                        <span class="text-sm font-extrabold text-white block">Stok Masuk (+)</span>
+                                        <span class="text-[11px] text-zinc-400">Penerimaan dari supplier / restok</span>
                                     </div>
                                 </div>
-                                <input type="radio" name="type" value="in" {{ old('type', $defaultType) === 'in' ? 'checked' : '' }} class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                <input type="radio" name="type" value="in" {{ old('type', $defaultType) === 'in' ? 'checked' : '' }} class="w-4 h-4 text-emerald-500 focus:ring-emerald-500 bg-zinc-950 border-zinc-700">
                             </div>
                         </label>
 
                         <!-- Keluar (Out) -->
-                        <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all has-checked:border-rose-500 has-checked:bg-rose-50/40 border-slate-200 hover:border-slate-300">
+                        <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all bg-zinc-950/60 border-zinc-800 hover:border-zinc-700 has-checked:border-rose-500 has-checked:bg-rose-500/10">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm">
+                                    <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center justify-center font-bold text-sm">
                                         &uarr;
                                     </span>
                                     <div>
-                                        <span class="text-sm font-extrabold text-slate-900 block">Stok Keluar (-)</span>
-                                        <span class="text-[11px] text-slate-500">Pengiriman, penjualan, atau sampel</span>
+                                        <span class="text-sm font-extrabold text-white block">Stok Keluar (-)</span>
+                                        <span class="text-[11px] text-zinc-400">Pengiriman, penjualan, atau sampel</span>
                                     </div>
                                 </div>
-                                <input type="radio" name="type" value="out" {{ old('type', $defaultType) === 'out' ? 'checked' : '' }} class="w-4 h-4 text-rose-600 focus:ring-rose-500">
+                                <input type="radio" name="type" value="out" {{ old('type', $defaultType) === 'out' ? 'checked' : '' }} class="w-4 h-4 text-rose-500 focus:ring-rose-500 bg-zinc-950 border-zinc-700">
                             </div>
                         </label>
                     </div>
@@ -189,8 +190,8 @@
                                step="1"
                                required
                                class="w-full px-4 py-3 pr-16 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 font-bold tabular-nums transition-all">
-                        <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-xs font-bold text-slate-400">
-                            Unit
+                        <div id="quantity-unit-suffix" class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-xs font-bold text-slate-400">
+                            {{ $selectedItem?->unitLabel() ?? 'pcs' }}
                         </div>
                     </div>
                     @error('quantity')
@@ -221,7 +222,7 @@
                     </a>
 
                     <button type="submit"
-                            class="btn-shimmer inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-bold text-white {{ $isStaff ? 'bg-gradient-to-r from-teal-600 to-emerald-600 shadow-emerald-600/25' : 'bg-gradient-to-r from-indigo-600 to-blue-600 shadow-indigo-600/25' }} hover:brightness-110 shadow-lg active:scale-[0.98] transition-all">
+                            class="btn-shimmer inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-bold text-zinc-950 bg-orange-500 hover:bg-orange-600 shadow-lg shadow-orange-500/20 active:scale-[0.98] transition-all cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
                         </svg>
@@ -234,44 +235,44 @@
         <!-- Right 4 Cols: Live Product & Stock Preview Panel -->
         <div class="lg:col-span-4 animate-fade-in-up stagger-2 saas-card p-6 sticky top-24 space-y-5">
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider {{ $isStaff ? 'text-teal-700' : 'text-indigo-700' }}">Live Product &amp; Stock Preview</span>
-                <span class="w-2 h-2 rounded-full {{ $isStaff ? 'bg-emerald-500' : 'bg-indigo-500' }} animate-pulse"></span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">Live Product &amp; Stock Preview</span>
+                <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
             </div>
 
             <!-- Product Photo / SVG Package Placeholder -->
-            <div class="rounded-2xl bg-gradient-to-br from-slate-50 to-emerald-50/40 border border-slate-200/80 p-4 flex flex-col items-center text-center">
-                <img id="preview-item-img" src="" alt="Preview Barang" class="hidden w-24 h-24 rounded-2xl object-cover border border-slate-200 shadow-sm mb-3">
-                <div id="preview-item-svg" class="w-24 h-24 rounded-2xl bg-gradient-to-br from-emerald-50 via-teal-50 to-white border border-emerald-200/70 flex items-center justify-center text-teal-600 shadow-xs mb-3">
+            <div class="rounded-2xl bg-zinc-950/80 border border-zinc-800 p-4 flex flex-col items-center text-center">
+                <img id="preview-item-img" src="" alt="Preview Barang" class="hidden w-24 h-24 rounded-2xl object-cover border border-zinc-700 shadow-sm mb-3">
+                <div id="preview-item-svg" class="w-24 h-24 rounded-2xl bg-zinc-900 border border-orange-500/30 flex items-center justify-center text-orange-400 shadow-xs mb-3">
                     <svg class="w-11 h-11" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                     </svg>
                 </div>
 
-                <h3 id="preview-item-name" class="text-sm font-extrabold text-slate-900">Pilih Barang di Form</h3>
-                <p id="preview-item-meta" class="text-xs text-slate-500 mt-0.5">Kategori &bull; Lokasi Rak</p>
+                <h3 id="preview-item-name" class="text-sm font-extrabold text-white">Pilih Barang di Form</h3>
+                <p id="preview-item-meta" class="text-xs text-zinc-400 mt-0.5">Kategori &bull; Lokasi Rak</p>
 
                 <!-- Decorative Barcode + SKU -->
-                <div class="mt-3 px-3 py-2 rounded-xl bg-white border border-slate-200/80 w-full flex items-center justify-between">
-                    <svg class="w-16 h-5 text-slate-700" viewBox="0 0 64 20" fill="currentColor" aria-hidden="true">
+                <div class="mt-3 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 w-full flex items-center justify-between">
+                    <svg class="w-16 h-5 text-zinc-300" viewBox="0 0 64 20" fill="currentColor" aria-hidden="true">
                         <rect x="2" y="2" width="2" height="16" /><rect x="6" y="2" width="1" height="16" /><rect x="9" y="2" width="3" height="16" /><rect x="14" y="2" width="1" height="16" /><rect x="17" y="2" width="2" height="16" /><rect x="22" y="2" width="4" height="16" /><rect x="28" y="2" width="1" height="16" /><rect x="31" y="2" width="2" height="16" /><rect x="36" y="2" width="3" height="16" /><rect x="41" y="2" width="1" height="16" /><rect x="44" y="2" width="2" height="16" /><rect x="49" y="2" width="3" height="16" /><rect x="54" y="2" width="2" height="16" /><rect x="58" y="2" width="4" height="16" />
                     </svg>
-                    <span id="preview-item-sku" class="text-xs font-mono font-bold text-slate-700">#---</span>
+                    <span id="preview-item-sku" class="text-xs font-mono font-bold text-orange-400">#---</span>
                 </div>
             </div>
 
             <!-- Real-time Stock Calculation Simulation -->
-            <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
-                <div class="flex items-center justify-between text-xs text-slate-500">
+            <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-2.5">
+                <div class="flex items-center justify-between text-xs text-zinc-400">
                     <span>Stok Fisik Saat Ini:</span>
-                    <strong id="preview-current-stock" class="text-slate-900 font-bold tabular-nums">0 Unit</strong>
+                    <strong id="preview-current-stock" class="text-white font-bold tabular-nums">0 Unit</strong>
                 </div>
-                <div class="flex items-center justify-between text-xs text-slate-500">
+                <div class="flex items-center justify-between text-xs text-zinc-400">
                     <span>Simulasi Perubahan:</span>
-                    <strong id="preview-change" class="font-bold text-emerald-600 tabular-nums">+1 Unit</strong>
+                    <strong id="preview-change" class="font-bold text-emerald-400 tabular-nums">+1 Unit</strong>
                 </div>
-                <div class="flex items-center justify-between text-sm pt-2.5 border-t border-slate-200">
-                    <span class="font-extrabold text-slate-800">Estimasi Stok Akhir:</span>
-                    <strong id="preview-final-stock" class="text-base font-black text-emerald-700 tabular-nums">1 Unit</strong>
+                <div class="flex items-center justify-between text-sm pt-2.5 border-t border-zinc-800">
+                    <span class="font-extrabold text-zinc-200">Estimasi Stok Akhir:</span>
+                    <strong id="preview-final-stock" class="text-base font-black text-emerald-400 tabular-nums">1 Unit</strong>
                 </div>
             </div>
         </div>
@@ -293,14 +294,19 @@
     const previewItemSku = document.getElementById('preview-item-sku');
     const previewItemImg = document.getElementById('preview-item-img');
     const previewItemSvg = document.getElementById('preview-item-svg');
+    const quantityUnitSuffix = document.getElementById('quantity-unit-suffix');
 
     function updateStockPreview() {
         const selectedOption = itemSelect.options[itemSelect.selectedIndex];
         const hasItem = selectedOption && selectedOption.value !== '';
         const currentStock = hasItem ? (parseInt(selectedOption.getAttribute('data-stock')) || 0) : 0;
+        const unitLabel = hasItem ? (selectedOption.getAttribute('data-unit') || 'pcs') : 'pcs';
         const qty = parseInt(quantityInput.value) || 0;
         let selectedType = 'in';
         typeRadios.forEach(r => { if (r.checked) selectedType = r.value; });
+        if (quantityUnitSuffix) {
+            quantityUnitSuffix.textContent = unitLabel;
+        }
 
         if (hasItem) {
             previewItemName.textContent = selectedOption.getAttribute('data-name') || 'Barang';
@@ -323,19 +329,19 @@
             previewItemSvg.classList.remove('hidden');
         }
 
-        previewCurrentStock.textContent = currentStock.toLocaleString('id-ID') + ' Unit';
+        previewCurrentStock.textContent = currentStock.toLocaleString('id-ID') + ' ' + unitLabel;
 
         if (selectedType === 'in') {
-            previewChange.textContent = '+' + qty.toLocaleString('id-ID') + ' Unit';
+            previewChange.textContent = '+' + qty.toLocaleString('id-ID') + ' ' + unitLabel;
             previewChange.className = 'font-bold text-emerald-600 tabular-nums';
             const finalStock = currentStock + qty;
-            previewFinalStock.textContent = finalStock.toLocaleString('id-ID') + ' Unit';
+            previewFinalStock.textContent = finalStock.toLocaleString('id-ID') + ' ' + unitLabel;
             previewFinalStock.className = 'text-base font-black text-emerald-700 tabular-nums';
         } else {
-            previewChange.textContent = '-' + qty.toLocaleString('id-ID') + ' Unit';
+            previewChange.textContent = '-' + qty.toLocaleString('id-ID') + ' ' + unitLabel;
             previewChange.className = 'font-bold text-rose-600 tabular-nums';
             const finalStock = currentStock - qty;
-            previewFinalStock.textContent = finalStock.toLocaleString('id-ID') + ' Unit';
+            previewFinalStock.textContent = finalStock.toLocaleString('id-ID') + ' ' + unitLabel;
             if (finalStock < 0) {
                 previewFinalStock.className = 'text-base font-black text-rose-600 tabular-nums';
             } else {

@@ -365,7 +365,7 @@ test('admin can manage users: view, create, update, and delete other user', func
     $deleteOtherResponse = $this->actingAs($admin)->delete(route('users.destroy', $otherUser));
     $deleteOtherResponse->assertRedirect(route('users.index'));
     $deleteOtherResponse->assertSessionHas('success');
-    $this->assertDatabaseMissing('users', ['id' => $otherUser->id]);
+    $this->assertSoftDeleted('users', ['id' => $otherUser->id]);
 });
 
 test('admin can export inventory and transactions to CSV', function () {

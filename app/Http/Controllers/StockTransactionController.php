@@ -4,14 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreStockTransactionRequest;
 use App\Models\Item;
-use App\Models\ItemBatch;
 use App\Models\StockOpname;
 use App\Models\StockTransaction;
 use App\Models\Supplier;
+use App\Services\StockMutationService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -101,73 +101,24 @@ class StockTransactionController extends Controller
     /**
      * Store a newly created stock transaction and adjust physical stock.
      */
-    public function store(StoreStockTransactionRequest $request): RedirectResponse
+    public function store(StoreStockTransactionRequest $request, StockMutationService $stockMutationService): RedirectResponse
     {
         $validated = $request->validated();
         $type = $validated['type'];
         $quantity = (int) $validated['quantity'];
 
         try {
-            $result = DB::transaction(function () use ($validated, $type, $quantity) {
-                /** @var Item $item */
-                $item = Item::lockForUpdate()->findOrFail($validated['item_id']);
-
-                if ($type === 'out' && $item->stock < $quantity) {
-                    throw new \InvalidArgumentException(
-                        "Stok fisik untuk barang '{$item->name}' tidak mencukupi! Stok saat ini: {$item->stock} unit, sedangkan permintaan keluar: {$quantity} unit."
-                    );
-                }
-
-                if ($type === 'in') {
-                    $item->stock += $quantity;
-                } else {
-                    $item->stock -= $quantity;
-                }
-
-                $item->save();
-
-                $transaction = StockTransaction::create([
-                    'item_id' => $item->id,
-                    'user_id' => Auth::id(),
-                    'supplier_id' => $type === 'in' ? ($validated['supplier_id'] ?? null) : null,
-                    'type' => $type,
-                    'quantity' => $quantity,
-                    'reason_code' => $validated['reason_code'] ?? null,
-                    'notes' => $validated['notes'] ?? null,
-                ]);
-
-                if ($type === 'in' && ! blank($validated['batch_number'] ?? null)) {
-                    $batch = ItemBatch::firstOrNew([
-                        'item_id' => $item->id,
-                        'batch_number' => trim($validated['batch_number']),
-                    ]);
-                    $batch->quantity = (int) ($batch->quantity ?? 0) + $quantity;
-                    if (! blank($validated['expired_at'] ?? null)) {
-                        $batch->expired_at = $validated['expired_at'];
-                    }
-                    $batch->save();
-                } elseif ($type === 'out') {
-                    // FEFO: deduct from earliest-expiring active batches first
-                    $remainingToDeduct = $quantity;
-                    $activeBatches = ItemBatch::where('item_id', $item->id)
-                        ->where('quantity', '>', 0)
-                        ->orderByRaw('CASE WHEN expired_at IS NULL THEN 1 ELSE 0 END, expired_at ASC')
-                        ->lockForUpdate()
-                        ->get();
-
-                    foreach ($activeBatches as $activeBatch) {
-                        if ($remainingToDeduct <= 0) {
-                            break;
-                        }
-                        $deduct = min($remainingToDeduct, (int) $activeBatch->quantity);
-                        $activeBatch->quantity -= $deduct;
-                        $activeBatch->save();
-                        $remainingToDeduct -= $deduct;
-                    }
-                }
-
-                return ['item' => $item, 'transaction' => $transaction];
-            });
+            $result = $stockMutationService->mutate(
+                itemId: (int) $validated['item_id'],
+                type: $type,
+                quantity: $quantity,
+                userId: (int) Auth::id(),
+                supplierId: isset($validated['supplier_id']) ? (int) $validated['supplier_id'] : null,
+                reasonCode: $validated['reason_code'] ?? null,
+                notes: $validated['notes'] ?? null,
+                batchNumber: $validated['batch_number'] ?? null,
+                expiredAt: $validated['expired_at'] ?? null,
+            );
 
             $typeLabel = $type === 'in' ? 'Stok Masuk (+)' : 'Stok Keluar (-)';
 
@@ -188,14 +139,7 @@ class StockTransactionController extends Controller
     {
         $filename = 'stockify-riwayat-transaksi-'.date('Ymd-His').'.csv';
 
-        $query = StockTransaction::with(['item.category', 'user', 'supplier'])->latest('id');
-
-        if ($request->filled('type')) {
-            $query->type($request->query('type'));
-        }
-        if ($request->filled('item_id')) {
-            $query->where('item_id', (int) $request->query('item_id'));
-        }
+        $query = $this->buildFilteredQuery($request);
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -253,14 +197,10 @@ class StockTransactionController extends Controller
      */
     public function printReport(Request $request): View
     {
-        $query = StockTransaction::with(['item.category', 'user', 'supplier'])->latest('id');
+        $query = $this->buildFilteredQuery($request);
 
         if (! Auth::user()->isAdmin()) {
             $query->where('user_id', Auth::id());
-        }
-
-        if ($request->filled('type')) {
-            $query->type($request->query('type'));
         }
 
         $transactions = $query->get();
@@ -270,5 +210,42 @@ class StockTransactionController extends Controller
             'totalIn' => $transactions->where('type', 'in')->sum('quantity'),
             'totalOut' => $transactions->where('type', 'out')->sum('quantity'),
         ]);
+    }
+
+    /**
+     * Build a filtered StockTransaction query consistent with the index listing.
+     *
+     * @return Builder<StockTransaction>
+     */
+    private function buildFilteredQuery(Request $request): Builder
+    {
+        $query = StockTransaction::with(['item.category', 'user', 'supplier'])->latest('id');
+
+        if ($request->filled('type')) {
+            $query->type($request->query('type'));
+        }
+
+        if ($request->filled('item_id')) {
+            $query->where('item_id', (int) $request->query('item_id'));
+        }
+
+        if ($request->filled('search')) {
+            $term = trim((string) $request->query('search'));
+            $query->where(function (Builder $q) use ($term): void {
+                $q->whereHas('item', fn (Builder $iq) => $iq->where('name', 'like', "%{$term}%"))
+                    ->orWhereHas('user', fn (Builder $uq) => $uq->where('name', 'like', "%{$term}%"))
+                    ->orWhere('notes', 'like', "%{$term}%");
+            });
+        }
+
+        if ($request->filled('start_date')) {
+            $query->whereDate('created_at', '>=', $request->query('start_date'));
+        }
+
+        if ($request->filled('end_date')) {
+            $query->whereDate('created_at', '<=', $request->query('end_date'));
+        }
+
+        return $query;
     }
 }

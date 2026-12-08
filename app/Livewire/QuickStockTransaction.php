@@ -3,11 +3,9 @@
 namespace App\Livewire;
 
 use App\Models\Item;
-use App\Models\ItemBatch;
 use App\Models\StockOpname;
-use App\Models\StockTransaction;
+use App\Services\StockMutationService;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 use Livewire\Attributes\On;
@@ -48,7 +46,7 @@ class QuickStockTransaction extends Component
         $this->errorMessage = null;
     }
 
-    public function save(): void
+    public function save(StockMutationService $stockMutationService): void
     {
         if (! Auth::check()) {
             abort(403);
@@ -66,53 +64,16 @@ class QuickStockTransaction extends Component
         ]);
 
         try {
-            $itemName = DB::transaction(function () use ($validated): string {
-                /** @var Item $item */
-                $item = Item::lockForUpdate()->findOrFail($validated['itemId']);
-                $qty = (int) $validated['quantity'];
+            $result = $stockMutationService->mutate(
+                itemId: (int) $validated['itemId'],
+                type: $validated['type'],
+                quantity: (int) $validated['quantity'],
+                userId: (int) Auth::id(),
+                reasonCode: $validated['reasonCode'] !== '' ? $validated['reasonCode'] : null,
+                notes: $validated['notes'] !== '' ? $validated['notes'] : 'Mutasi cepat via Livewire',
+            );
 
-                if ($validated['type'] === 'out' && $item->stock < $qty) {
-                    throw new InvalidArgumentException(
-                        "Stok '{$item->name}' tidak mencukupi (tersedia: {$item->stock} unit)."
-                    );
-                }
-
-                if ($validated['type'] === 'in') {
-                    $item->stock += $qty;
-                } else {
-                    $item->stock -= $qty;
-
-                    $remainingToDeduct = $qty;
-                    $activeBatches = ItemBatch::where('item_id', $item->id)
-                        ->where('quantity', '>', 0)
-                        ->orderByRaw('CASE WHEN expired_at IS NULL THEN 1 ELSE 0 END, expired_at ASC')
-                        ->lockForUpdate()
-                        ->get();
-
-                    foreach ($activeBatches as $activeBatch) {
-                        if ($remainingToDeduct <= 0) {
-                            break;
-                        }
-                        $deduct = min($remainingToDeduct, (int) $activeBatch->quantity);
-                        $activeBatch->quantity -= $deduct;
-                        $activeBatch->save();
-                        $remainingToDeduct -= $deduct;
-                    }
-                }
-
-                $item->save();
-
-                StockTransaction::create([
-                    'item_id' => $item->id,
-                    'user_id' => Auth::id(),
-                    'type' => $validated['type'],
-                    'quantity' => $qty,
-                    'reason_code' => $validated['reasonCode'] !== '' ? $validated['reasonCode'] : null,
-                    'notes' => $validated['notes'] !== '' ? $validated['notes'] : 'Mutasi cepat via Livewire',
-                ]);
-
-                return $item->name;
-            });
+            $itemName = $result['item']->name;
 
             $this->isOpen = false;
             $this->dispatch('stock-updated');

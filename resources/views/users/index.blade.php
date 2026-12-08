@@ -24,20 +24,20 @@
     </div>
 
     <!-- 2 Columns Grid: Left (Add Form) & Right (Users Table) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         <!-- Left: Form Tambah Pengguna Baru -->
-        <div class="lg:col-span-1">
-            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-7 space-y-5 sticky top-24">
-                <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+        <div class="lg:col-span-4">
+            <div class="bg-zinc-900/90 rounded-2xl border border-zinc-800 shadow-lg shadow-black/20 p-6 space-y-5 sticky top-24">
+                <div class="flex items-center gap-3 pb-4 border-b border-zinc-800">
+                    <div class="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-400 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-base font-extrabold text-slate-900">Tambah Akun Pengguna</h2>
-                        <p class="text-xs text-slate-400">Buat akses baru untuk Admin atau Staff</p>
+                        <h2 class="text-base font-bold text-white">Tambah Akun Pengguna</h2>
+                        <p class="text-xs text-zinc-400">Buat akses baru untuk Admin atau Staff</p>
                     </div>
                 </div>
 
@@ -96,33 +96,33 @@
 
                     <!-- Role Selector -->
                     <div>
-                        <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
-                            Hak Akses (Role) <span class="text-rose-500">*</span>
+                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
+                            Hak Akses (Role) <span class="text-rose-400">*</span>
                         </label>
                         <div class="grid grid-cols-2 gap-3">
-                            <label class="flex items-center gap-2.5 p-3 rounded-2xl border-2 cursor-pointer transition has-checked:border-indigo-600 has-checked:bg-indigo-50/40 border-slate-200">
-                                <input type="radio" name="role" value="staff" {{ old('role', 'staff') === 'staff' ? 'checked' : '' }} class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition bg-zinc-950/60 border-zinc-800 hover:border-zinc-700 has-checked:border-orange-500 has-checked:bg-orange-500/10">
+                                <input type="radio" name="role" value="staff" {{ old('role', 'staff') === 'staff' ? 'checked' : '' }} class="w-4 h-4 text-orange-500 focus:ring-orange-500 bg-zinc-950 border-zinc-700">
                                 <div>
-                                    <span class="text-xs font-bold text-slate-900 block">Staff</span>
-                                    <span class="text-[10px] text-slate-400">Mutasi & stok</span>
+                                    <span class="text-xs font-bold text-white block">Staff</span>
+                                    <span class="text-[10px] text-zinc-400">Mutasi &amp; stok</span>
                                 </div>
                             </label>
 
-                            <label class="flex items-center gap-2.5 p-3 rounded-2xl border-2 cursor-pointer transition has-checked:border-indigo-600 has-checked:bg-indigo-50/40 border-slate-200">
-                                <input type="radio" name="role" value="admin" {{ old('role') === 'admin' ? 'checked' : '' }} class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition bg-zinc-950/60 border-zinc-800 hover:border-zinc-700 has-checked:border-orange-500 has-checked:bg-orange-500/10">
+                                <input type="radio" name="role" value="admin" {{ old('role') === 'admin' ? 'checked' : '' }} class="w-4 h-4 text-orange-500 focus:ring-orange-500 bg-zinc-950 border-zinc-700">
                                 <div>
-                                    <span class="text-xs font-bold text-slate-900 block">Admin</span>
-                                    <span class="text-[10px] text-slate-400">Akses penuh</span>
+                                    <span class="text-xs font-bold text-white block">Admin</span>
+                                    <span class="text-[10px] text-zinc-400">Akses penuh</span>
                                 </div>
                             </label>
                         </div>
                         @error('role')
-                            <p class="mt-1 text-xs text-rose-600 font-bold">{{ $message }}</p>
+                            <p class="mt-1 text-xs text-rose-400 font-bold">{{ $message }}</p>
                         @enderror
                     </div>
 
                     <button type="submit" 
-                            class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:brightness-110 shadow-md shadow-indigo-600/20 active:scale-95 transition-all">
+                            class="btn-shimmer w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold text-zinc-950 bg-orange-500 hover:bg-orange-600 shadow-lg shadow-orange-500/20 active:scale-[0.98] transition-all cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
                         </svg>
@@ -133,72 +133,72 @@
         </div>
 
         <!-- Right: Daftar Pengguna (Table) -->
-        <div class="lg:col-span-2">
-            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
-                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div class="lg:col-span-8">
+            <div class="bg-zinc-900/90 rounded-2xl border border-zinc-800 shadow-lg shadow-black/20 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-zinc-800 flex items-center justify-between">
                     <div>
-                        <h2 class="text-base font-extrabold text-slate-900">Daftar Pengguna Sistem</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Kelola kredensial dan hak otorisasi staf & administrator</p>
+                        <h2 class="text-base font-bold text-white">Daftar Pengguna Sistem</h2>
+                        <p class="text-xs text-zinc-400 mt-0.5">Kelola kredensial dan hak otorisasi staf &amp; administrator</p>
                     </div>
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm text-slate-600">
-                        <thead class="bg-slate-50/80 text-[11px] font-extrabold text-slate-400 uppercase tracking-wider border-b border-slate-200/80">
+                    <table class="w-full text-left text-sm text-zinc-300">
+                        <thead class="bg-zinc-950/70 text-[11px] font-bold text-zinc-400 uppercase tracking-wider border-b border-zinc-800">
                             <tr>
-                                <th class="py-4 px-4 w-12 text-center">No</th>
-                                <th class="py-4 px-5">Nama & Email</th>
-                                <th class="py-4 px-4 text-center">Role Akses</th>
-                                <th class="py-4 px-4 text-center">Transaksi Tercatat</th>
-                                <th class="py-4 px-4 text-center">Bergabung</th>
-                                <th class="py-4 px-5 text-center">Aksi</th>
+                                <th class="py-3.5 px-3 w-10 text-center">No</th>
+                                <th class="py-3.5 px-3">Nama &amp; Email</th>
+                                <th class="py-3.5 px-3 text-center">Role Akses</th>
+                                <th class="py-3.5 px-3 text-center">Transaksi</th>
+                                <th class="py-3.5 px-3 text-center">Bergabung</th>
+                                <th class="py-3.5 px-3 text-center">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody class="divide-y divide-zinc-800/80">
                             @forelse ($users as $index => $u)
-                                <tr class="hover:bg-indigo-50/20 transition-colors">
-                                    <td class="py-4 px-4 text-center text-xs text-slate-400 font-bold font-mono">
+                                <tr class="hover:bg-zinc-800/50 transition-colors">
+                                    <td class="py-3.5 px-3 text-center text-xs text-zinc-400 font-bold font-mono">
                                         {{ $index + 1 }}
                                     </td>
                                     
-                                    <td class="py-4 px-5">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-9 h-9 rounded-xl {{ $u->isAdmin() ? 'bg-indigo-600 text-white' : 'bg-emerald-600 text-white' }} flex items-center justify-center font-black text-xs shrink-0">
+                                    <td class="py-3.5 px-3">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-8 h-8 rounded-lg {{ $u->isAdmin() ? 'bg-orange-500 text-zinc-950' : 'bg-emerald-500 text-zinc-950' }} flex items-center justify-center font-black text-xs shrink-0">
                                                 {{ strtoupper(substr($u->name, 0, 2)) }}
                                             </div>
-                                            <div>
-                                                <div class="font-extrabold text-slate-900 flex items-center gap-2">
-                                                    <span>{{ $u->name }}</span>
+                                            <div class="min-w-0">
+                                                <div class="font-bold text-white flex items-center gap-1.5 flex-wrap">
+                                                    <span class="truncate">{{ $u->name }}</span>
                                                     @if ($u->id === auth()->id())
-                                                        <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Anda</span>
+                                                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-400 border border-orange-500/30">Anda</span>
                                                     @endif
                                                 </div>
-                                                <div class="text-xs text-slate-400">{{ $u->email }}</div>
+                                                <div class="text-xs text-zinc-400 truncate">{{ $u->email }}</div>
                                             </div>
                                         </div>
                                     </td>
 
-                                    <td class="py-4 px-4 text-center">
+                                    <td class="py-3.5 px-3 text-center whitespace-nowrap">
                                         @if ($u->isAdmin())
-                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-2xs">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/15 text-orange-400 border border-orange-500/30">
                                                 ADMINISTRATOR
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                                                 STAFF GUDANG
                                             </span>
                                         @endif
                                     </td>
 
-                                    <td class="py-4 px-4 text-center font-bold text-slate-700">
+                                    <td class="py-3.5 px-3 text-center font-bold text-zinc-200 whitespace-nowrap text-xs">
                                         {{ $u->stock_transactions_count }} Transaksi
                                     </td>
 
-                                    <td class="py-4 px-4 text-center text-xs text-slate-500 whitespace-nowrap">
+                                    <td class="py-3.5 px-3 text-center text-xs text-zinc-400 whitespace-nowrap">
                                         {{ $u->created_at->format('d/m/Y') }}
                                     </td>
 
-                                    <td class="py-4 px-5 text-center">
+                                    <td class="py-3.5 px-3 text-center whitespace-nowrap">
                                         <div class="inline-flex items-center gap-1.5">
                                             
                                             <!-- Edit User Button -->

@@ -1,25 +1,25 @@
 <div class="space-y-6">
     <!-- Summary Metrics (Livewire Reactive) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="saas-card p-5 flex items-center justify-between">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg shadow-black/20 flex items-center justify-between">
             <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Unit Masuk (Terfilter)</div>
-                <div class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1 tabular-nums">+{{ number_format($totalInQty, 0, ',', '.') }} <span class="text-xs font-bold text-slate-400">Unit</span></div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Total Unit Masuk (Terfilter)</div>
+                <div class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-1 tabular-nums">+{{ number_format($totalInQty, 0, ',', '.') }} <span class="text-xs font-semibold text-zinc-400">Unit</span></div>
             </div>
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-sm shadow-teal-500/20 flex items-center justify-center font-black text-lg">&darr;</div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-bold text-lg">&darr;</div>
         </div>
 
-        <div class="saas-card p-5 flex items-center justify-between">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg shadow-black/20 flex items-center justify-between">
             <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Unit Keluar (Terfilter)</div>
-                <div class="text-2xl sm:text-3xl font-black text-rose-600 mt-1 tabular-nums">-{{ number_format($totalOutQty, 0, ',', '.') }} <span class="text-xs font-bold text-slate-400">Unit</span></div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Total Unit Keluar (Terfilter)</div>
+                <div class="text-2xl sm:text-3xl font-bold text-rose-400 mt-1 tabular-nums">-{{ number_format($totalOutQty, 0, ',', '.') }} <span class="text-xs font-semibold text-zinc-400">Unit</span></div>
             </div>
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-sm shadow-rose-500/20 flex items-center justify-center font-black text-lg">&uarr;</div>
+            <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center font-bold text-lg">&uarr;</div>
         </div>
     </div>
 
     <!-- Filter & Search Card -->
-    <div class="saas-card p-5 sm:p-6 space-y-4">
+    <div class="bg-zinc-900/90 rounded-xl border border-zinc-800 shadow-lg shadow-black/20 p-5 sm:p-6 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
             <div class="lg:col-span-4">
                 <label for="tx-search" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Cari Log / Catatan</label>
@@ -63,15 +63,15 @@
             </div>
         </div>
 
-        <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-            <div class="flex items-center gap-2 text-slate-500">
-                <span>Menampilkan <strong class="text-slate-800">{{ $transactions->total() }}</strong> baris log transaksi</span>
-                <span wire:loading class="text-indigo-600 font-bold animate-pulse">&bull; Memuat...</span>
+        <div class="flex items-center justify-between pt-3 border-t border-zinc-800 text-xs">
+            <div class="flex items-center gap-2 text-zinc-400">
+                <span>Menampilkan <strong class="text-white tabular-nums">{{ $transactions->total() }}</strong> baris log transaksi</span>
+                <span wire:loading class="text-orange-400 font-semibold animate-pulse">&bull; Memuat...</span>
             </div>
 
             @if ($search !== '' || $type !== '' || $itemId !== '' || $startDate !== '' || $endDate !== '')
                 <button type="button" wire:click="resetFilters"
-                        class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                        class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg font-semibold text-zinc-200 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 transition">
                     Reset Filter
                 </button>
             @endif
@@ -79,14 +79,20 @@
     </div>
 
     <!-- Transactions Table Container -->
-    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden" wire:loading.class="opacity-60">
+    <div class="bg-zinc-900/90 rounded-xl border border-zinc-800 shadow-lg shadow-black/20 overflow-hidden" wire:loading.class="opacity-60">
+        <div wire:loading.delay.shortest class="p-4 space-y-2.5 border-b border-zinc-800/80">
+            <div class="animate-pulse bg-zinc-800/70 rounded-lg h-10 w-full"></div>
+            <div class="animate-pulse bg-zinc-800/70 rounded-lg h-10 w-full"></div>
+            <div class="animate-pulse bg-zinc-800/70 rounded-lg h-10 w-full"></div>
+            <div class="animate-pulse bg-zinc-800/70 rounded-lg h-10 w-full"></div>
+        </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-slate-600">
-                <thead class="bg-slate-50/80 text-[11px] font-extrabold text-slate-400 uppercase tracking-wider border-b border-slate-200/80">
+            <table class="w-full text-left text-sm text-zinc-300">
+                <thead class="bg-zinc-950/70 text-xs font-semibold text-zinc-400 uppercase tracking-wider border-b border-zinc-800">
                     <tr>
                         <th class="py-4 px-4 w-12 text-center">No</th>
                         <th class="py-4 px-4 min-w-[130px]">ID Mutasi</th>
-                        <th class="py-4 px-4 min-w-[150px]">Tanggal & Jam</th>
+                        <th class="py-4 px-4 min-w-[150px]">Tanggal &amp; Jam</th>
                         <th class="py-4 px-5 min-w-[200px]">Barang Inventaris</th>
                         <th class="py-4 px-4 text-center min-w-[130px]">Jenis Transaksi</th>
                         <th class="py-4 px-4 text-center min-w-[110px]">Kuantitas</th>
@@ -94,96 +100,96 @@
                         <th class="py-4 px-5 min-w-[200px]">Catatan / Keterangan</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-zinc-800/80">
                     @forelse ($transactions as $index => $tx)
-                        <tr wire:key="tx-row-{{ $tx->id }}" class="hover:bg-slate-50/80 transition-colors">
-                            <td class="py-4 px-4 text-center text-xs font-mono font-bold text-slate-400">
+                        <tr wire:key="tx-row-{{ $tx->id }}" class="group hover:bg-zinc-800/50 transition-colors duration-150">
+                            <td class="py-4 px-4 text-center text-xs font-mono font-semibold text-zinc-400 tabular-nums">
                                 {{ $transactions->firstItem() + $index }}
                             </td>
                             <td class="py-4 px-4">
-                                <span class="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100">
+                                <span class="font-mono text-xs font-semibold text-orange-400 bg-orange-500/15 px-2.5 py-1 rounded-md border border-orange-500/30">
                                     #TX-{{ str_pad($tx->id, 5, '0', STR_PAD_LEFT) }}
                                 </span>
                             </td>
-                            <td class="py-4 px-4 text-xs text-slate-600 whitespace-nowrap">
-                                <div class="font-bold text-slate-900">{{ $tx->created_at->translatedFormat('d M Y') }}</div>
-                                <div class="text-[11px] text-slate-400">{{ $tx->created_at->format('H:i:s') }} WIB</div>
+                            <td class="py-4 px-4 text-xs text-zinc-400 whitespace-nowrap">
+                                <div class="font-semibold text-white">{{ $tx->created_at->translatedFormat('d M Y') }}</div>
+                                <div class="text-[11px] text-zinc-400 tabular-nums">{{ $tx->created_at->format('H:i:s') }} WIB</div>
                             </td>
                             <td class="py-4 px-5">
                                 @if ($tx->item)
                                     <div class="flex items-center gap-3">
                                         @if ($tx->item->image_url)
-                                            <img src="{{ $tx->item->image_url }}" alt="{{ $tx->item->name }}" class="w-9 h-9 rounded-lg object-cover border border-slate-200 shadow-xs shrink-0">
+                                            <img src="{{ $tx->item->image_url }}" alt="{{ $tx->item->name }}" class="w-9 h-9 rounded-lg object-cover bg-zinc-800 border border-zinc-700 group-hover:scale-105 transition-transform duration-200 shrink-0">
                                         @else
-                                            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-50 to-slate-100 border border-emerald-200/70 flex items-center justify-center text-teal-600 shrink-0">
+                                            <div class="w-9 h-9 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center text-orange-400 group-hover:scale-105 transition-transform duration-200 shrink-0">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                                             </div>
                                         @endif
                                         <div class="min-w-0">
-                                            <a href="{{ route('items.show', $tx->item) }}" class="font-bold text-slate-900 hover:text-teal-600 transition block truncate">
+                                            <a href="{{ route('items.show', $tx->item) }}" class="font-medium text-white hover:text-orange-400 transition block truncate">
                                                 {{ $tx->item->name }}
                                             </a>
-                                            <div class="text-[11px] text-slate-400">
-                                                {{ $tx->item->category?->name ?? '-' }} &bull; <span class="font-mono text-slate-500">#{{ $tx->item->sku }}</span>
+                                            <div class="text-[11px] text-zinc-400">
+                                                {{ $tx->item->category?->name ?? '-' }} &bull; <span class="font-mono text-zinc-400">#{{ $tx->item->sku }}</span>
                                             </div>
                                         </div>
                                     </div>
                                 @else
-                                    <span class="text-rose-500 italic">Barang telah dihapus</span>
+                                    <span class="text-rose-400 italic">Barang telah dihapus</span>
                                 @endif
                             </td>
                             <td class="py-4 px-4 text-center">
                                 @if ($tx->type === 'in')
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" /></svg>
                                         Stok Masuk
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200 shadow-2xs">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/15 text-rose-400 border border-rose-500/30">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                                         Stok Keluar
                                     </span>
                                 @endif
                             </td>
                             <td class="py-4 px-4 text-center tabular-nums">
-                                <span class="text-sm font-black {{ $tx->type === 'in' ? 'text-emerald-700' : 'text-rose-700' }}">
+                                <span class="text-sm font-bold {{ $tx->type === 'in' ? 'text-emerald-400' : 'text-rose-400' }}">
                                     {{ $tx->type === 'in' ? '+' : '-' }}{{ number_format($tx->quantity, 0, ',', '.') }}
                                 </span>
-                                <span class="text-[10px] text-slate-400 block font-medium">Unit</span>
+                                <span class="text-[10px] text-zinc-400 block font-medium">{{ $tx->item?->unitLabel() ?? 'pcs' }}</span>
                             </td>
                             <td class="py-4 px-4">
                                 <div class="flex items-center gap-2">
-                                    <div class="w-7 h-7 rounded-lg {{ $tx->user?->isAdmin() ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700' }} flex items-center justify-center font-bold text-xs">
+                                    <div class="w-7 h-7 rounded-lg {{ $tx->user?->isAdmin() ? 'bg-orange-500/20 text-orange-400' : 'bg-zinc-800 text-zinc-200' }} flex items-center justify-center font-bold text-xs">
                                         {{ strtoupper(substr($tx->user?->name ?? 'U', 0, 1)) }}
                                     </div>
                                     <div>
-                                        <div class="text-xs font-bold text-slate-800">{{ $tx->user?->name ?? 'User Terhapus' }}</div>
-                                        <div class="text-[10px] text-slate-400 uppercase font-semibold">{{ $tx->user?->role ?? '-' }}</div>
+                                        <div class="text-xs font-semibold text-white">{{ $tx->user?->name ?? 'User Terhapus' }}</div>
+                                        <div class="text-[10px] text-zinc-400 uppercase font-semibold">{{ $tx->user?->role ?? '-' }}</div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-4 px-5 text-xs text-slate-600">
+                            <td class="py-4 px-5 text-xs text-zinc-400">
                                 @if ($tx->reason_code)
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 mb-1">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-orange-500/15 text-orange-400 border border-orange-500/30 mb-1">
                                         {{ \App\Models\StockOpname::reasonLabel($tx->reason_code) }}
                                     </span>
                                 @endif
                                 @if ($tx->supplier)
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200 mb-1">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700 mb-1">
                                         Supplier: {{ $tx->supplier->name }}
                                     </span>
                                 @endif
                                 @if ($tx->notes)
-                                    <p class="truncate max-w-xs" title="{{ $tx->notes }}">{{ $tx->notes }}</p>
+                                    <p class="truncate max-w-xs text-zinc-300" title="{{ $tx->notes }}">{{ $tx->notes }}</p>
                                 @elseif (! $tx->reason_code && ! $tx->supplier)
-                                    <span class="text-slate-300 italic">- Tidak ada catatan -</span>
+                                    <span class="text-zinc-500 italic">- Tidak ada catatan -</span>
                                 @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="8" class="p-0">
-                                <x-empty-state :accent="auth()->user()->isAdmin() ? 'indigo' : 'teal'" variant="clipboard" title="Belum ada riwayat mutasi stok" description="Belum ada riwayat mutasi stok yang tercatat sesuai filter Anda." />
+                                <x-empty-state accent="orange" variant="clipboard" title="Belum ada riwayat mutasi stok" description="Belum ada riwayat mutasi stok yang tercatat sesuai filter Anda." />
                             </td>
                         </tr>
                     @endforelse
@@ -192,7 +198,7 @@
         </div>
 
         @if ($transactions->hasPages())
-            <div class="p-5 border-t border-slate-100 bg-slate-50/50">
+            <div class="p-5 border-t border-zinc-800 bg-zinc-950/50">
                 {{ $transactions->links() }}
             </div>
         @endif

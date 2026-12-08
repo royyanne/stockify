@@ -7,7 +7,9 @@ use App\Http\Requests\UpdateItemRequest;
 use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\StockTransaction;
 use App\Models\Supplier;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -88,6 +90,7 @@ class ItemController extends Controller
     public function store(StoreItemRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $data['unit'] = filled($data['unit'] ?? null) ? $data['unit'] : 'pcs';
 
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('items', 'public');
@@ -99,7 +102,7 @@ class ItemController extends Controller
             $item,
             'created',
             null,
-            $item->only(['name', 'category_id', 'supplier_id', 'stock', 'min_stock', 'storage_location', 'price'])
+            $item->only(['name', 'category_id', 'supplier_id', 'stock', 'min_stock', 'unit', 'storage_location', 'price'])
         );
 
         return redirect()
@@ -112,10 +115,32 @@ class ItemController extends Controller
      */
     public function show(Item $item): View
     {
-        $item->load(['category', 'supplier', 'batches', 'stockTransactions.user']);
+        $item->load(['category', 'supplier', 'batches']);
+
+        $transactionsDesc = $item->stockTransactions()
+            ->with(['user', 'supplier'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $runningStock = (int) $item->stock;
+        $stockCardEntries = $transactionsDesc->map(function (StockTransaction $tx) use (&$runningStock): array {
+            $balanceAfter = $runningStock;
+            $delta = $tx->type === 'in' ? (int) $tx->quantity : -(int) $tx->quantity;
+            $balanceBefore = $balanceAfter - $delta;
+            $runningStock = $balanceBefore;
+
+            return [
+                'transaction' => $tx,
+                'balance_before' => $balanceBefore,
+                'balance_after' => $balanceAfter,
+                'delta' => $delta,
+            ];
+        });
 
         return view('items.show', [
             'item' => $item,
+            'stockCardEntries' => $stockCardEntries,
         ]);
     }
 
@@ -139,10 +164,11 @@ class ItemController extends Controller
      */
     public function update(UpdateItemRequest $request, Item $item): RedirectResponse
     {
-        $trackedKeys = ['name', 'category_id', 'supplier_id', 'stock', 'min_stock', 'storage_location', 'price', 'image'];
+        $trackedKeys = ['name', 'category_id', 'supplier_id', 'stock', 'min_stock', 'unit', 'storage_location', 'price', 'image'];
         $before = $item->only($trackedKeys);
 
         $data = $request->validated();
+        $data['unit'] = filled($data['unit'] ?? null) ? $data['unit'] : $item->unitLabel();
 
         if ($request->hasFile('image')) {
             if ($item->image) {
@@ -204,14 +230,7 @@ class ItemController extends Controller
     {
         $filename = 'stockify-data-inventaris-'.date('Ymd-His').'.csv';
 
-        $query = Item::with(['category', 'supplier'])->latest('id');
-
-        if ($request->filled('category_id')) {
-            $query->category((int) $request->query('category_id'));
-        }
-        if ($request->filled('status')) {
-            $query->stockStatus($request->query('status'));
-        }
+        $query = $this->buildFilteredQuery($request);
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -236,6 +255,7 @@ class ItemController extends Controller
                 'Supplier',
                 'Lokasi Rak',
                 'Stok Fisik Saat Ini',
+                'Satuan',
                 'Batas Stok Minimum',
                 'Harga Satuan (Rp)',
                 'Total Valuasi Aset (Rp)',
@@ -254,12 +274,13 @@ class ItemController extends Controller
 
                     fputcsv($handle, [
                         $item->id,
-                        '#ITM-'.str_pad($item->id, 4, '0', STR_PAD_LEFT),
+                        '#'.$item->sku,
                         $item->name,
                         $item->category?->name ?? '-',
                         $item->supplier?->name ?? '-',
                         $item->storage_location ?? '-',
                         $item->stock,
+                        $item->unitLabel(),
                         $item->min_stock ?? 5,
                         (float) $item->price,
                         (float) $item->total_value,
@@ -278,21 +299,36 @@ class ItemController extends Controller
      */
     public function printReport(Request $request): View
     {
-        $query = Item::with(['category', 'supplier'])->latest('id');
-
-        if ($request->filled('category_id')) {
-            $query->category((int) $request->query('category_id'));
-        }
-        if ($request->filled('status')) {
-            $query->stockStatus($request->query('status'));
-        }
-
-        $items = $query->get();
+        $items = $this->buildFilteredQuery($request)->get();
 
         return view('items.print', [
             'items' => $items,
             'totalStock' => $items->sum('stock'),
             'totalValue' => $items->sum(fn ($i) => $i->total_value),
         ]);
+    }
+
+    /**
+     * Build a filtered Item query consistent with the index listing.
+     *
+     * @return Builder<Item>
+     */
+    private function buildFilteredQuery(Request $request): Builder
+    {
+        $query = Item::with(['category', 'supplier'])->latest('id');
+
+        if ($request->filled('search')) {
+            $query->search((string) $request->query('search'));
+        }
+
+        if ($request->filled('category_id')) {
+            $query->category((int) $request->query('category_id'));
+        }
+
+        if ($request->filled('status')) {
+            $query->stockStatus((string) $request->query('status'));
+        }
+
+        return $query;
     }
 }
